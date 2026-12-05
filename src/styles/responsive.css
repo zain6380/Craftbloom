@@ -1,0 +1,93 @@
+/* ============================================================
+   CraftBloom — Responsive & motion preferences
+   Mobile-first. Breakpoints:
+     sm  — 560px
+     md  — 720px
+     lg  — 900px
+     xl  — 1100px
+     max — container 1200px (1240px at 1440px+)
+   ============================================================ */
+
+/* Very small screens ----------------------------------------- */
+@media (max-width: 420px) {
+  :root {
+    --header-height: 68px;
+  }
+
+  .section {
+    padding-block: clamp(2.75rem, 9vw, 3.5rem);
+  }
+}
+
+/* Large desktops --------------------------------------------- */
+@media (min-width: 1440px) {
+  .container {
+    max-width: 1240px;
+  }
+}
+
+/* Visibility helpers ----------------------------------------- */
+.hide-mobile {
+  display: revert;
+}
+
+.show-mobile {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .hide-mobile {
+    display: none !important;
+  }
+
+  .show-mobile {
+    display: revert;
+  }
+}
+
+.hide-desktop {
+  display: revert;
+}
+
+.show-desktop {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .hide-desktop {
+    display: none !important;
+  }
+
+  .show-desktop {
+    display: revert;
+  }
+}
+
+/* Comfortable touch targets ---------------------------------- */
+@media (pointer: coarse) {
+  .btn {
+    min-height: 44px;
+  }
+}
+
+/* Reduced motion --------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

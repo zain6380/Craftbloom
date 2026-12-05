@@ -1,0 +1,120 @@
+.product-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-white);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+  border-color: transparent;
+}
+
+.product-card__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-cream-deep);
+}
+
+.product-card__availability {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.7rem;
+  padding: 0.38rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(255, 253, 250, 0.94);
+  color: var(--color-charcoal);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.product-card__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 620ms var(--ease-out);
+}
+
+.product-card:hover .product-card__photo {
+  transform: scale(1.04);
+}
+
+.product-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.2rem 1.3rem 1.4rem;
+  flex: 1;
+}
+
+.product-card__title {
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.product-card__title a {
+  transition: color var(--transition-base);
+}
+
+.product-card__title a:hover {
+  color: var(--color-clay);
+}
+
+.product-card__desc {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--color-muted);
+  flex: 1;
+}
+
+.product-card__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 0.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.product-card__price {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-charcoal);
+}
+
+.product-card__old-price {
+  margin-top: -0.65rem;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.product-card__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.product-card__actions .btn {
+  width: 100%;
+  padding-inline: 0.75rem;
+}
+
+.product-card__added {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.product-card__actions .btn:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}

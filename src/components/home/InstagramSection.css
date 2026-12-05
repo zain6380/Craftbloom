@@ -1,0 +1,129 @@
+.instagram-section__head {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.instagram-section__handle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-heading);
+  transition:
+    background-color var(--transition-base),
+    border-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.instagram-section__handle svg:first-child {
+  color: var(--color-accent);
+}
+
+.instagram-section__handle:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-dark);
+}
+
+.instagram-section__handle:hover svg {
+  color: var(--color-on-dark);
+}
+
+.instagram-section__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+
+.instagram-section__tile {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-md);
+  background: var(--color-cream-deep);
+}
+
+.instagram-section__tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms var(--ease-out);
+}
+
+.instagram-section__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 1rem;
+  background: linear-gradient(
+    180deg,
+    rgba(46, 38, 32, 0.15),
+    rgba(46, 38, 32, 0.68)
+  );
+  color: var(--color-on-dark);
+  text-align: center;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.instagram-section__overlay span {
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.instagram-section__tile:hover img,
+.instagram-section__tile:focus-visible img {
+  transform: scale(1.05);
+}
+
+.instagram-section__tile:hover .instagram-section__overlay,
+.instagram-section__tile:focus-visible .instagram-section__overlay {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .instagram-section__overlay {
+    inset: auto 0.6rem 0.6rem auto;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(46, 38, 32, 0.55);
+    opacity: 1;
+  }
+
+  .instagram-section__overlay span {
+    display: none;
+  }
+}
+
+@media (min-width: 760px) {
+  .instagram-section__head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .instagram-section__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}

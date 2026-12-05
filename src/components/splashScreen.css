@@ -1,0 +1,196 @@
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2rem 1.25rem;
+  color: var(--color-heading);
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(255, 252, 247, 0.92), transparent 58%),
+    var(--color-bg);
+}
+
+.splash-screen__skip {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  color: var(--color-muted);
+  background: rgba(255, 252, 247, 0.72);
+  font-size: 0.8rem;
+  transition: color var(--transition-base), border-color var(--transition-base);
+}
+
+.splash-screen__skip:hover {
+  color: var(--color-heading);
+  border-color: var(--color-accent);
+}
+
+.splash-screen__candle {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 180px;
+  height: 220px;
+  margin-bottom: 0.6rem;
+}
+
+.splash-screen__glow {
+  position: absolute;
+  top: -92px;
+  left: 50%;
+  width: 310px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(195, 163, 119, 0.28), transparent 68%);
+  transform: translateX(-50%);
+  animation: glowPulse 2.6s ease-in-out infinite alternate;
+}
+
+.splash-screen__flame {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  width: 52px;
+  height: 68px;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 16px rgba(194, 118, 67, 0.3));
+  animation: flameFlicker 680ms ease-in-out infinite alternate;
+}
+
+.splash-screen__wick {
+  position: absolute;
+  top: 62px;
+  z-index: 2;
+  width: 3px;
+  height: 17px;
+  border-radius: 3px;
+  background: var(--brown-800);
+}
+
+.splash-screen__wick-core {
+  display: none;
+}
+
+.splash-screen__jar {
+  position: absolute;
+  bottom: 0;
+  width: 112px;
+  height: 132px;
+  border: 1px solid rgba(169, 116, 109, 0.32);
+  border-radius: 15px 15px 22px 22px;
+  background: linear-gradient(110deg, rgba(255, 252, 247, 0.78), rgba(231, 209, 204, 0.55) 58%, rgba(255, 252, 247, 0.7));
+  box-shadow: 0 22px 42px rgba(46, 38, 32, 0.14), inset 0 0 24px rgba(255, 255, 255, 0.62);
+}
+
+.splash-screen__jar::before {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  width: 70px;
+  height: 46px;
+  border: 1px solid rgba(169, 116, 109, 0.24);
+  border-radius: 4px;
+  background: rgba(255, 252, 247, 0.7);
+  content: "";
+  transform: translateX(-50%);
+}
+
+.splash-screen__brand {
+  margin: 0.8rem 0 0.25rem;
+  color: var(--color-heading);
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 8vw, 3.4rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  opacity: 0;
+  animation: splashEnter 680ms var(--ease-out) 250ms forwards;
+}
+
+.splash-screen__tagline {
+  margin: 0.25rem 0 0;
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: splashEnter 600ms var(--ease-out) 550ms forwards;
+}
+
+.splash-screen__founders {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+  max-width: 500px;
+  margin-top: 1.6rem;
+}
+
+.splash-screen__founder {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  opacity: 0;
+  animation: splashEnter 550ms var(--ease-out) 850ms forwards;
+}
+
+.splash-screen__founder:nth-child(2) { animation-delay: 950ms; }
+.splash-screen__founder:nth-child(3) { animation-delay: 1050ms; }
+
+.splash-screen__welcome {
+  margin: 1.25rem 0 0;
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-style: italic;
+  opacity: 0;
+  animation: splashEnter 600ms var(--ease-out) 1.2s forwards;
+}
+
+@keyframes splashEnter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes flameFlicker {
+  from { transform: rotate(-3deg) scale(0.96); }
+  to { transform: rotate(3deg) scale(1.04); }
+}
+
+@keyframes glowPulse {
+  from { opacity: 0.65; transform: translateX(-50%) scale(0.92); }
+  to { opacity: 1; transform: translateX(-50%) scale(1.08); }
+}
+
+@media (max-width: 480px) {
+  .splash-screen__skip {
+    top: 1rem;
+    right: 1rem;
+  }
+
+  .splash-screen__founders {
+    max-width: 300px;
+    gap: 0.5rem 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-screen__glow,
+  .splash-screen__flame,
+  .splash-screen__brand,
+  .splash-screen__tagline,
+  .splash-screen__founder,
+  .splash-screen__welcome {
+    animation: none;
+    opacity: 1;
+  }
+}

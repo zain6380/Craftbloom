@@ -1,0 +1,32 @@
+.section-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 640px;
+}
+
+.section-heading--center {
+  align-items: center;
+  text-align: center;
+  margin-inline: auto;
+}
+
+.section-heading__title {
+  font-size: var(--text-3xl);
+  max-width: 22ch;
+}
+
+.section-heading--center .section-heading__title {
+  max-width: 26ch;
+}
+
+.section-heading__intro {
+  color: var(--color-muted);
+  font-size: var(--text-lg);
+  max-width: 52ch;
+  line-height: 1.65;
+}
+
+.section--charcoal .section-heading__intro {
+  color: rgba(250, 246, 240, 0.72);
+}

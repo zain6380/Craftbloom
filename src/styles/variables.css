@@ -1,0 +1,165 @@
+/* ============================================================
+   CraftBloom — Design Tokens
+   Single source of truth for the visual identity.
+   Components should reference semantic tokens, never raw hex.
+   ============================================================ */
+
+:root {
+  /* ----------------------------------------------------------
+     Raw palette — warm ivory, cream, beige, dusty rose, sage
+     ---------------------------------------------------------- */
+  --ivory-50: #faf6f0;
+  --ivory-100: #f5efe5;
+  --ivory-200: #eee4d6;
+  --cream: #ede2d2;
+  --beige-100: #e7dccb;
+  --beige-200: #e0d3c0;
+  --beige-300: #d3bfa4;
+  --beige-400: #c6ae90;
+
+  --rose-100: #f1e2de;
+  --rose-200: #e7d1cc;
+  --rose-300: #d9b7b1;
+  --rose-400: #c79a94;
+  --rose-500: #a9746d;
+  --rose-600: #91615a;
+  --rose-700: #7c5049;
+
+  --sage-100: #e8ede3;
+  --sage-200: #d8e0d0;
+  --sage-300: #bcc9b2;
+  --sage-400: #9cad92;
+  --sage-500: #7f9176;
+  --sage-600: #6a7b62;
+  --sage-700: #56664f;
+
+  --brown-950: #2e2620;
+  --brown-900: #392f27;
+  --brown-800: #463a30;
+  --brown-700: #5a4b3f;
+  --brown-600: #6d5d4f;
+  --brown-500: #7d6f62;
+  --brown-400: #9a8c7e;
+
+  --brass-400: #c3a377;
+  --brass-500: #b08f63;
+
+  --white-warm: #fffcf7;
+  --brick-500: #a25446;
+
+  /* ----------------------------------------------------------
+     Semantic color — use these in components
+     ---------------------------------------------------------- */
+  --color-bg: var(--ivory-100);
+  --color-surface: var(--white-warm);
+  --color-surface-alt: var(--ivory-50);
+  --color-surface-deep: var(--cream);
+
+  --color-heading: var(--brown-950);
+  --color-text: var(--brown-950);
+  --color-muted: var(--brown-500);
+
+  --color-accent: var(--rose-600);
+  --color-accent-deep: var(--rose-700);
+  --color-accent-soft: var(--rose-200);
+  --color-accent-wash: var(--rose-100);
+
+  --color-secondary: var(--sage-600);
+  --color-secondary-soft: var(--sage-200);
+  --color-brass: var(--brass-400);
+
+  --color-border: #e3d8c8;
+  --color-dark: var(--brown-900);
+  --color-on-dark: var(--ivory-50);
+  --color-success: var(--sage-600);
+  --color-error: var(--brick-500);
+
+  /* ----------------------------------------------------------
+     Legacy aliases — kept so existing component CSS keeps working.
+     Prefer the semantic tokens above in new code.
+     ---------------------------------------------------------- */
+  --color-cream: var(--color-bg);
+  --color-cream-deep: var(--color-surface-deep);
+  --color-sand: var(--beige-300);
+  --color-clay: var(--color-accent);
+  --color-clay-dark: var(--color-accent-deep);
+  --color-amber: var(--color-brass);
+  --color-sage: var(--sage-500);
+  --color-charcoal: var(--color-dark);
+  --color-espresso: var(--brown-800);
+  --color-ink: var(--color-text);
+  --color-line: var(--color-border);
+  --color-white: var(--color-surface);
+
+  /* ----------------------------------------------------------
+     Typography
+     ---------------------------------------------------------- */
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia,
+    serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: clamp(1.0625rem, 0.35vw + 1rem, 1.1875rem);
+  --text-xl: clamp(1.25rem, 0.5vw + 1.1rem, 1.5rem);
+  --text-2xl: clamp(1.6rem, 1vw + 1.35rem, 2.125rem);
+  --text-3xl: clamp(2rem, 1.8vw + 1.5rem, 3rem);
+  --text-4xl: clamp(2.4rem, 3vw + 1.6rem, 3.9rem);
+  --text-5xl: clamp(2.9rem, 4.6vw + 1.4rem, 5.1rem);
+
+  --leading-tight: 1.06;
+  --leading-snug: 1.35;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.75;
+
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0.005em;
+  --tracking-wide: 0.08em;
+  --tracking-wider: 0.16em;
+  --tracking-widest: 0.22em;
+
+  /* ----------------------------------------------------------
+     Spacing scale (4px base)
+     ---------------------------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+
+  /* ----------------------------------------------------------
+     Layout
+     ---------------------------------------------------------- */
+  --container-width: 1200px;
+  --container-pad: clamp(1.15rem, 4vw, 2.5rem);
+  --header-height: 76px;
+
+  /* ----------------------------------------------------------
+     Radii — restrained, editorial
+     ---------------------------------------------------------- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* ----------------------------------------------------------
+     Shadows — soft and warm, never heavy
+     ---------------------------------------------------------- */
+  --shadow-xs: 0 1px 2px rgba(46, 38, 32, 0.05);
+  --shadow-sm: 0 4px 14px -8px rgba(46, 38, 32, 0.16);
+  --shadow-md: 0 18px 42px -26px rgba(46, 38, 32, 0.34);
+  --shadow-lg: 0 36px 74px -38px rgba(46, 38, 32, 0.42);
+
+  /* ----------------------------------------------------------
+     Motion — gentle, purposeful
+     ---------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 240ms var(--ease-out);
+  --transition-slow: 520ms var(--ease-out);
+}

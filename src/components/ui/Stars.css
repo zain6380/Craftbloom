@@ -1,0 +1,22 @@
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--color-clay);
+  line-height: 1;
+}
+
+.stars__icons {
+  display: inline-flex;
+  gap: 1px;
+}
+
+.stars__value {
+  font-weight: 600;
+  color: var(--color-charcoal);
+}
+
+.stars__count {
+  color: var(--color-muted);
+}

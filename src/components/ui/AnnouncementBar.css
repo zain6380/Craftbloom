@@ -1,0 +1,9 @@
+.announcement-bar {
+  background: var(--color-cream-deep);
+  color: var(--color-espresso);
+  padding: 0.5rem 1rem;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+}

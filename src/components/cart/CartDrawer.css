@@ -1,0 +1,205 @@
+.cart-drawer__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  background: rgba(36, 31, 27, 0.5);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-base), visibility var(--transition-base);
+}
+
+.cart-drawer__backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.cart-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  width: min(92vw, 430px);
+  height: 100dvh;
+  background: var(--color-cream);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 400ms var(--ease-out), visibility 400ms var(--ease-out);
+}
+
+.cart-drawer.is-open {
+  transform: none;
+  visibility: visible;
+}
+
+.cart-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.4rem 1.5rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.cart-drawer__head h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-size: 1.4rem;
+}
+
+.cart-drawer__count {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.cart-drawer__close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-charcoal);
+  transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+.cart-drawer__close:hover {
+  background: var(--color-charcoal);
+  color: var(--color-cream);
+}
+
+.cart-drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem 1.5rem;
+}
+
+.cart-shipping {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-cream-deep);
+}
+
+.cart-shipping p {
+  font-size: 0.8rem;
+  color: var(--color-espresso);
+}
+
+.cart-shipping__track {
+  margin-top: 0.6rem;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(46, 38, 32, 0.1);
+  overflow: hidden;
+}
+
+.cart-shipping__bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-amber), var(--color-clay));
+  transition: width 500ms var(--ease-out);
+}
+
+.cart-drawer__foot {
+  padding: 1.25rem 1.5rem 1.5rem;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-white);
+}
+
+.cart-drawer__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.88rem;
+  color: var(--color-muted);
+}
+
+.cart-drawer__row + .cart-drawer__row {
+  margin-top: 0.35rem;
+}
+
+.cart-drawer__row strong {
+  font-weight: 500;
+  color: var(--color-espresso);
+}
+
+.cart-drawer__row--total {
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--color-line);
+  font-size: 1rem;
+  color: var(--color-charcoal);
+}
+
+.cart-drawer__row--total strong {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--color-charcoal);
+}
+
+.cart-drawer__note {
+  margin: 0.35rem 0 1rem;
+  font-size: 0.76rem;
+  color: var(--color-muted);
+}
+
+.cart-drawer__continue {
+  display: block;
+  width: 100%;
+  margin-top: 0.7rem;
+  padding: 0.4rem;
+  border: none;
+  background: transparent;
+  font-size: 0.82rem;
+  color: var(--color-muted);
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--transition-base);
+}
+
+.cart-drawer__continue:hover {
+  color: var(--color-clay);
+}
+
+.cart-drawer__empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.cart-drawer__empty-mark {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 0.4rem;
+  border-radius: 50%;
+  background: var(--color-cream-deep);
+  color: var(--color-clay);
+}
+
+.cart-drawer__empty h3 {
+  font-size: 1.4rem;
+}
+
+.cart-drawer__empty p {
+  max-width: 32ch;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
