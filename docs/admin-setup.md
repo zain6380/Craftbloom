@@ -18,6 +18,12 @@ policies, the public product-image bucket, and starter catalog records. Starter
 products have stock set to zero; update stock in the dashboard before accepting
 orders for them.
 
+After the admin account is authorized, run
+[`supabase/team-photos.sql`](../supabase/team-photos.sql) in the SQL Editor. It
+creates the team profile table, seeds the current team names and roles without
+demo photos, and adds a public-read/admin-write team image bucket. Admins can
+upload, replace, or remove each team photo from Website Settings.
+
 ## 3. Authorize an admin
 
 Create the admin account in Supabase Authentication. Copy that user's UUID and
@@ -35,7 +41,13 @@ create Auth accounts.
 
 Open `/admin/login` and sign in using the Supabase Auth account. The storefront
 uses only products that are both active and published. Product image reads are
-public; uploads, replacements, and deletion require an authorized admin.
+public; uploads, replacements, and deletion require an authorized admin. Team
+photo writes also require an authorized admin.
+
+For Netlify, the `public/_redirects` file routes direct SPA links such as
+`/admin/login` to the app entry point. Set `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_ANON_KEY` in the hosting provider's environment settings and
+redeploy after changing them.
 
 ## Local development without Supabase
 

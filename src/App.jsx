@@ -24,6 +24,7 @@ const AdminOverview = lazy(() => import("./pages/admin/AdminOverview.jsx"));
 const AdminProducts = lazy(() => import("./pages/admin/AdminProducts.jsx"));
 const AddProduct = lazy(() => import("./pages/admin/AddProduct.jsx"));
 const EditProduct = lazy(() => import("./pages/admin/EditProduct.jsx"));
+const AdminSettings = lazy(() => import("./pages/admin/AdminSettings.jsx"));
 const AdminPlaceholder = lazy(
   () => import("./pages/admin/AdminPlaceholder.jsx")
 );
@@ -91,13 +92,7 @@ export default function App() {
                   />
                   <Route
                     path="settings"
-                    element={
-                      <AdminPlaceholder
-                        eyebrow="Future-ready"
-                        title="Website settings"
-                        description="Business-wide storefront settings are reserved for a future dashboard update."
-                      />
-                    }
+                    element={<AdminSettings />}
                   />
                 </Route>
               </Route>

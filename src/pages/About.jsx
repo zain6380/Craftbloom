@@ -1,11 +1,34 @@
+import { useEffect, useState } from "react";
 import Button from "../components/ui/Button.jsx";
 import Reveal from "../components/ui/Reveal.jsx";
 import { ArrowRight } from "../components/ui/Icons.jsx";
 import { business } from "../config/business.js";
-import { teamMembers } from "../data/team.js";
+import { getPublicTeamMembers } from "../services/teamService.js";
 import "./About.css";
 
 export default function About() {
+  const [team, setTeam] = useState([]);
+  const [teamLoading, setTeamLoading] = useState(true);
+  const [teamError, setTeamError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getPublicTeamMembers()
+      .then((members) => {
+        if (active) setTeam(members);
+      })
+      .catch((error) => {
+        if (active) setTeamError(error.message);
+      })
+      .finally(() => {
+        if (active) setTeamLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div className="about-page">
       <section className="about-hero">
@@ -80,26 +103,57 @@ export default function About() {
             <h2>Meet the CraftBloom team.</h2>
             <p>A small team bringing our candle collection to life.</p>
           </Reveal>
-          <div className="about-team__grid">
-            {teamMembers.map((member, index) => (
-              <Reveal key={member.id} delay={index * 80}>
-                <article className="about-team__card" tabIndex={0}>
-                  <figure className="about-team__image">
-                    <img
-                      src={member.image}
-                      alt={`Demo photo for ${member.name}`}
-                      loading="lazy"
-                    />
-                    <span className="about-team__demo">Demo photo</span>
-                  </figure>
-                  <div className="about-team__details">
-                    <h3>{member.name}</h3>
-                    <p>{member.designation}</p>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
-          </div>
+          {teamLoading ? (
+            <p className="about-team__state" role="status">
+              Loading the team…
+            </p>
+          ) : teamError ? (
+            <p className="about-team__state about-team__state--error" role="alert">
+              Team profiles could not be loaded: {teamError}
+            </p>
+          ) : team.length === 0 ? (
+            <p className="about-team__state">
+              Team profiles will be added soon.
+            </p>
+          ) : (
+            <div className="about-team__grid">
+              {team.map((member, index) => {
+                const initials = member.name
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((part) => part[0])
+                  .join("")
+                  .toUpperCase();
+
+                return (
+                  <Reveal key={member.id} delay={index * 80}>
+                    <article className="about-team__card" tabIndex={0}>
+                      <figure className="about-team__image">
+                        {member.imageUrl ? (
+                          <img
+                            src={member.imageUrl}
+                            alt={`${member.name}, ${member.designation}`}
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div
+                            className="about-team__placeholder"
+                            aria-label={`No photo uploaded for ${member.name}`}
+                          >
+                            <span>{initials}</span>
+                          </div>
+                        )}
+                      </figure>
+                      <div className="about-team__details">
+                        <h3>{member.name}</h3>
+                        <p>{member.designation}</p>
+                      </div>
+                    </article>
+                  </Reveal>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
