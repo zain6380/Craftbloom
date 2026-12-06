@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import AdminLoader from "../../components/admin/AdminLoader.jsx";
 import { useAdminAuth } from "../../components/admin/AdminAuthProvider.jsx";
 import "../../styles/admin/admin-login.css";
 
@@ -28,8 +29,8 @@ export default function AdminLogin() {
 
   if (loading) {
     return (
-      <main className="admin-login__loading" aria-live="polite">
-        Checking your session…
+      <main className="admin-login__loading">
+        <AdminLoader label="Checking your session…" />
       </main>
     );
   }

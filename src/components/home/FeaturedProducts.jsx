@@ -5,9 +5,11 @@ import Reveal from "../ui/Reveal.jsx";
 import ProductCard from "../ui/ProductCard.jsx";
 import { ArrowRight } from "../ui/Icons.jsx";
 import { getFeaturedProducts } from "../../services/productService.js";
+import { useWebsiteSettings } from "../../context/WebsiteSettingsContext.jsx";
 import "./FeaturedProducts.css";
 
 export default function FeaturedProducts() {
+  const { settings } = useWebsiteSettings();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -35,9 +37,9 @@ export default function FeaturedProducts() {
       <div className="container">
         <div className="featured-products__head">
           <SectionHeading
-            eyebrow="Featured candles"
-            title="Small-batch scents to love."
-            intro="Discover hand-poured fragrances made for quiet evenings and thoughtful gifts."
+            eyebrow={settings.home.featuredEyebrow}
+            title={settings.home.featuredTitle}
+            intro={settings.home.featuredIntro}
           />
           <Button
             to="/shop"

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import AdminLoader from "../../components/admin/AdminLoader.jsx";
 import ProductForm from "../../components/admin/ProductForm.jsx";
 import {
   getAdminProduct,
@@ -56,9 +57,7 @@ export default function EditProduct() {
   if (loading) {
     return (
       <div className="admin-page">
-        <p className="admin-empty" aria-live="polite">
-          Loading product…
-        </p>
+        <AdminLoader label="Loading product…" />
       </div>
     );
   }

@@ -2,6 +2,7 @@ import SectionHeading from "../ui/SectionHeading.jsx";
 import Reveal from "../ui/Reveal.jsx";
 import { Batch, Flame, Gift, Leaf } from "../ui/Icons.jsx";
 import { whyChoose } from "../../data/home.js";
+import { useWebsiteSettings } from "../../context/WebsiteSettingsContext.jsx";
 import "./WhyChoose.css";
 
 const iconMap = {
@@ -12,13 +13,15 @@ const iconMap = {
 };
 
 export default function WhyChoose() {
+  const { settings } = useWebsiteSettings();
+
   return (
     <section className="section why-choose">
       <div className="container">
         <SectionHeading
           eyebrow="Why CraftBloom"
-          title="Made the slow way, for a reason."
-          intro="Small-batch candles made slowly, with attention to the details that make an everyday space feel special."
+          title={settings.home.whyTitle}
+          intro={settings.home.whyIntro}
           align="center"
         />
 

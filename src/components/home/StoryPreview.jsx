@@ -2,8 +2,8 @@ import Button from "../ui/Button.jsx";
 import SectionHeading from "../ui/SectionHeading.jsx";
 import Reveal from "../ui/Reveal.jsx";
 import { ArrowRight, Check, Flame } from "../ui/Icons.jsx";
-import { business } from "../../config/business.js";
 import { homeImages } from "../../data/home.js";
+import { useWebsiteSettings } from "../../context/WebsiteSettingsContext.jsx";
 import "./StoryPreview.css";
 
 const points = [
@@ -22,6 +22,8 @@ const points = [
 ];
 
 export default function StoryPreview() {
+  const { settings } = useWebsiteSettings();
+
   return (
     <section className="section section--cream-deep story-preview">
       <div className="container story-preview__inner">
@@ -39,7 +41,7 @@ export default function StoryPreview() {
             </span>
             <span>
               <strong>Est. 2021</strong>
-              <span>{business.location}</span>
+              <span>{settings.brand.location}</span>
             </span>
           </div>
         </Reveal>
@@ -47,8 +49,8 @@ export default function StoryPreview() {
         <Reveal className="story-preview__content" delay={110}>
           <SectionHeading
             eyebrow="Our story"
-            title="From a kitchen table to your evening ritual."
-            intro="CraftBloom began with one wax melter, a stack of amber jars and a stubborn belief: a candle should feel made, not manufactured."
+            title={settings.home.storyTitle}
+            intro={settings.home.storyIntro}
           />
 
           <ul className="story-preview__list">

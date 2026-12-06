@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import Button from "../components/ui/Button.jsx";
 import Reveal from "../components/ui/Reveal.jsx";
 import { ArrowRight } from "../components/ui/Icons.jsx";
-import { business } from "../config/business.js";
 import { getPublicTeamMembers } from "../services/teamService.js";
+import { useWebsiteSettings } from "../context/WebsiteSettingsContext.jsx";
 import "./About.css";
 
 export default function About() {
+  const { settings } = useWebsiteSettings();
+  const { about, brand } = settings;
   const [team, setTeam] = useState([]);
   const [teamLoading, setTeamLoading] = useState(true);
   const [teamError, setTeamError] = useState("");
@@ -35,10 +37,9 @@ export default function About() {
         <div className="container about-hero__inner">
           <Reveal className="about-hero__content">
             <span className="eyebrow">CraftBloom</span>
-            <h1>Small-batch candles, made for the moments that matter.</h1>
+            <h1>{about.heroTitle}</h1>
             <p>
-              {business.shortDescription} Crafted with care in{" "}
-              {business.location}.
+              {brand.shortDescription} Crafted with care in {brand.location}.
             </p>
             <Button to="/shop" variant="primary" size="md">
               Explore the collection <ArrowRight size={16} />
@@ -51,7 +52,7 @@ export default function About() {
               src="/images/story.jpg"
               alt="A CraftBloom candle being prepared by hand"
             />
-            <span className="about-hero__stamp">Made in {business.location}</span>
+            <span className="about-hero__stamp">Made in {brand.location}</span>
           </Reveal>
         </div>
       </section>
@@ -60,18 +61,9 @@ export default function About() {
         <div className="container about-story__grid">
           <Reveal className="about-story__text">
             <span className="eyebrow">Our story</span>
-            <h2>A little more warmth in the everyday.</h2>
-            <p>
-              CraftBloom began with a simple idea: a thoughtfully made candle
-              can turn an ordinary evening into a moment to slow down. From our
-              home in {business.location}, we pour each batch with care and
-              create fragrances for quiet nights, thoughtful gifts and the
-              everyday in between.
-            </p>
-            <p>
-              Our collection is intentionally small, so every scent has room to
-              make its own impression.
-            </p>
+            <h2>{about.storyTitle}</h2>
+            <p>{about.storyParagraph1}</p>
+            <p>{about.storyParagraph2}</p>
           </Reveal>
           <Reveal className="about-values" delay={100}>
             <h2>What matters to us</h2>
@@ -100,8 +92,8 @@ export default function About() {
         <div className="container">
           <Reveal className="about-team__heading">
             <span className="eyebrow">The people behind the pour</span>
-            <h2>Meet the CraftBloom team.</h2>
-            <p>A small team bringing our candle collection to life.</p>
+            <h2>{about.teamTitle}</h2>
+            <p>{about.teamIntro}</p>
           </Reveal>
           {teamLoading ? (
             <p className="about-team__state" role="status">
@@ -147,6 +139,9 @@ export default function About() {
                       <div className="about-team__details">
                         <h3>{member.name}</h3>
                         <p>{member.designation}</p>
+                        {member.bio && (
+                          <span className="about-team__bio">{member.bio}</span>
+                        )}
                       </div>
                     </article>
                   </Reveal>
@@ -161,7 +156,7 @@ export default function About() {
         <Reveal className="container about-cta__inner">
           <div>
             <span className="eyebrow">Find your favourite</span>
-            <h2>Bring a little CraftBloom home.</h2>
+            <h2>{about.ctaTitle}</h2>
           </div>
           <Button to="/shop" variant="secondary" size="md">
             Shop candles <ArrowRight size={16} />

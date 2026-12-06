@@ -2,17 +2,20 @@ import SectionHeading from "../ui/SectionHeading.jsx";
 import Reveal from "../ui/Reveal.jsx";
 import Stars from "../ui/Stars.jsx";
 import { testimonials } from "../../data/testimonials.js";
+import { useWebsiteSettings } from "../../context/WebsiteSettingsContext.jsx";
 import "./CustomerReviews.css";
 
 export default function CustomerReviews() {
+  const { settings } = useWebsiteSettings();
+
   return (
     <section className="section customer-reviews">
       <div className="container">
         <div className="customer-reviews__head">
           <SectionHeading
             eyebrow="Customer reviews"
-            title="A little glow, well received."
-            intro="Real notes from the homes our candles have found — evenings slowed, rooms softened, gifts remembered."
+            title={settings.home.reviewsTitle}
+            intro={settings.home.reviewsIntro}
           />
 
           <div className="customer-reviews__score">

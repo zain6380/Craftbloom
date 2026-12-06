@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import Button from "../ui/Button.jsx";
+import { getProductCategories } from "../../services/categoryService.js";
 
-const categories = ["Candles", "Gift Sets", "Accessories", "Other"];
+const defaultCategories = ["Candles", "Gift Sets", "Accessories", "Other"];
 const maxImageSize = 5 * 1024 * 1024;
 const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"];
 
@@ -39,7 +40,25 @@ export default function ProductForm({
   const [values, setValues] = useState(() => getInitialValues(product));
   const [imageFile, setImageFile] = useState(null);
   const [imageError, setImageError] = useState("");
+  const [formError, setFormError] = useState("");
   const [preview, setPreview] = useState(product?.image ?? "");
+  const [categories, setCategories] = useState(defaultCategories);
+  const [categoryError, setCategoryError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getProductCategories()
+      .then((items) => {
+        if (active) setCategories(items);
+      })
+      .catch((error) => {
+        if (active) setCategoryError(error.message);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     setValues(getInitialValues(product));
@@ -57,6 +76,7 @@ export default function ProductForm({
   const updateField = (event) => {
     const { checked, name, type, value } = event.target;
     const nextValue = type === "checkbox" ? checked : value;
+    setFormError("");
 
     setValues((current) => {
       const next = { ...current, [name]: nextValue };
@@ -72,15 +92,20 @@ export default function ProductForm({
     setImageError("");
     if (!file) {
       setImageFile(null);
+      setPreview(product?.image ?? "");
       return;
     }
     if (!allowedImageTypes.includes(file.type)) {
       setImageError("Choose a JPG, PNG, or WebP image.");
+      setImageFile(null);
+      setPreview(product?.image ?? "");
       event.target.value = "";
       return;
     }
     if (file.size > maxImageSize) {
       setImageError("Image must be 5 MB or smaller.");
+      setImageFile(null);
+      setPreview(product?.image ?? "");
       event.target.value = "";
       return;
     }
@@ -93,11 +118,11 @@ export default function ProductForm({
     const salePrice = values.salePrice === "" ? null : Number(values.salePrice);
 
     if (!Number.isFinite(price) || price <= 0) {
-      setImageError("Enter a valid product price.");
+      setFormError("Enter a valid product price.");
       return;
     }
     if (salePrice !== null && (!Number.isFinite(salePrice) || salePrice <= 0 || salePrice >= price)) {
-      setImageError("Sale price must be greater than zero and lower than the regular price.");
+      setFormError("Sale price must be greater than zero and lower than the regular price.");
       return;
     }
     if (!product && !imageFile) {
@@ -106,12 +131,18 @@ export default function ProductForm({
     }
 
     setImageError("");
+    setFormError("");
     onSubmit({ ...values, imageFile });
   };
 
   return (
     <form className="admin-product-form" onSubmit={handleSubmit}>
       <div className="admin-product-form__main">
+        {(formError || error) && (
+          <p className="admin-alert admin-alert--error" role="alert">
+            {formError || error}
+          </p>
+        )}
         <section className="admin-panel admin-product-form__fields">
           <div className="admin-panel__heading">
             <div>
@@ -173,6 +204,11 @@ export default function ProductForm({
                   </option>
                 ))}
               </select>
+              {categoryError && (
+                <small className="admin-alert--error" role="alert">
+                  Category list could not be loaded: {categoryError}
+                </small>
+              )}
             </label>
             <label className="admin-field">
               <span>Stock quantity</span>
@@ -285,14 +321,13 @@ export default function ProductForm({
               type="file"
             />
             <small>JPG, PNG, or WebP · maximum 5 MB.</small>
+            {imageError && (
+              <small className="admin-alert--error" role="alert">
+                {imageError}
+              </small>
+            )}
           </label>
         </section>
-
-        {(imageError || error) && (
-          <p className="admin-alert admin-alert--error" role="alert">
-            {imageError || error}
-          </p>
-        )}
 
         <Button
           className="admin-submit-button"

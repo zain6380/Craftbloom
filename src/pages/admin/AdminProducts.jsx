@@ -5,6 +5,7 @@ import {
   deleteProduct,
   getAdminProducts,
 } from "../../services/productService.js";
+import AdminLoader from "../../components/admin/AdminLoader.jsx";
 import Button from "../../components/ui/Button.jsx";
 
 export default function AdminProducts() {
@@ -78,9 +79,7 @@ export default function AdminProducts() {
 
       <section className="admin-panel admin-products-panel">
         {loading ? (
-          <p className="admin-empty" aria-live="polite">
-            Loading products…
-          </p>
+          <AdminLoader compact label="Loading products…" />
         ) : error && products.length === 0 ? (
           <div className="admin-empty">
             <h2>Products could not be loaded.</h2>

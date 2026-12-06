@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Button from "../../components/ui/Button.jsx";
+import AdminLoader from "../../components/admin/AdminLoader.jsx";
 import {
   getAdminTeamMembers,
   removeTeamMemberPhoto,
+  updateTeamMemberProfile,
   updateTeamMemberPhoto,
 } from "../../services/teamService.js";
 import "../../styles/admin/admin-team-settings.css";
@@ -19,11 +21,24 @@ function getInitials(name) {
     .toUpperCase();
 }
 
-function TeamPhotoCard({ member, isSaving, onSave, onRemove }) {
+function TeamPhotoCard({ member, isSaving, onSave, onRemove, onProfileSave }) {
   const fileInputRef = useRef(null);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(member.imageUrl ?? "");
   const [error, setError] = useState("");
+  const [profile, setProfile] = useState({
+    name: member.name,
+    designation: member.designation,
+    bio: member.bio ?? "",
+  });
+
+  useEffect(() => {
+    setProfile({
+      name: member.name,
+      designation: member.designation,
+      bio: member.bio ?? "",
+    });
+  }, [member.name, member.designation, member.bio]);
 
   useEffect(() => {
     if (!file) {
@@ -83,6 +98,15 @@ function TeamPhotoCard({ member, isSaving, onSave, onRemove }) {
     }
   };
 
+  const handleProfileSave = async () => {
+    setError("");
+    try {
+      await onProfileSave(member, profile);
+    } catch (saveError) {
+      setError(saveError.message);
+    }
+  };
+
   return (
     <article className="admin-team-photo-card">
       <div className="admin-team-photo-card__preview">
@@ -96,6 +120,50 @@ function TeamPhotoCard({ member, isSaving, onSave, onRemove }) {
       <div className="admin-team-photo-card__content">
         <span className="admin-eyebrow">{member.designation}</span>
         <h2>{member.name}</h2>
+        <label className="admin-field">
+          <span>Name</span>
+          <input
+            maxLength={100}
+            onChange={(event) =>
+              setProfile((current) => ({ ...current, name: event.target.value }))
+            }
+            required
+            value={profile.name}
+          />
+        </label>
+        <label className="admin-field">
+          <span>Role / title</span>
+          <input
+            maxLength={100}
+            onChange={(event) =>
+              setProfile((current) => ({
+                ...current,
+                designation: event.target.value,
+              }))
+            }
+            required
+            value={profile.designation}
+          />
+        </label>
+        <label className="admin-field">
+          <span>Short bio shown on hover</span>
+          <textarea
+            maxLength={500}
+            onChange={(event) =>
+              setProfile((current) => ({ ...current, bio: event.target.value }))
+            }
+            rows={3}
+            value={profile.bio}
+          />
+        </label>
+        <Button
+          disabled={isSaving}
+          onClick={handleProfileSave}
+          size="sm"
+          variant="secondary"
+        >
+          {isSaving ? "Saving…" : "Save profile"}
+        </Button>
         <label className="admin-field">
           <span>{member.imageUrl ? "Change photo" : "Upload photo"}</span>
           <input
@@ -194,6 +262,23 @@ export default function AdminSettings() {
     }
   };
 
+  const handleProfileSave = async (member, profile) => {
+    setSavingId(member.id);
+    setNotice("");
+    setError("");
+    try {
+      const updatedMember = await updateTeamMemberProfile(member, profile);
+      setMembers((current) =>
+        current.map((item) =>
+          item.id === member.id ? updatedMember : item
+        )
+      );
+      setNotice(`${updatedMember.name}'s profile was updated.`);
+    } finally {
+      setSavingId("");
+    }
+  };
+
   return (
     <div className="admin-page">
       <div className="admin-page__heading">
@@ -201,8 +286,8 @@ export default function AdminSettings() {
           <span className="admin-eyebrow">Manage the About page</span>
           <h1>Website settings</h1>
           <p>
-            Upload or replace real team photos. Demo photos are no longer used
-            on the public About page.
+            Edit names, roles and hover bios; upload real photos for the About
+            page.
           </p>
         </div>
       </div>
@@ -222,9 +307,7 @@ export default function AdminSettings() {
       )}
 
       {loading ? (
-        <p className="admin-empty" aria-live="polite">
-          Loading team profiles…
-        </p>
+        <AdminLoader label="Loading team profiles…" />
       ) : members.length > 0 ? (
         <div className="admin-team-photo-grid">
           {members.map((member) => (
@@ -233,6 +316,7 @@ export default function AdminSettings() {
               key={member.id}
               member={member}
               onRemove={handleRemove}
+              onProfileSave={handleProfileSave}
               onSave={handleSave}
             />
           ))}

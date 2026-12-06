@@ -1,25 +1,27 @@
 import SectionHeading from "../ui/SectionHeading.jsx";
 import Reveal from "../ui/Reveal.jsx";
 import { ArrowRight, Instagram } from "../ui/Icons.jsx";
-import { business } from "../../config/business.js";
 import { instagramPosts } from "../../data/home.js";
+import { useWebsiteSettings } from "../../context/WebsiteSettingsContext.jsx";
 import "./InstagramSection.css";
 
-const handle = "@craftbloom.pk";
-
 export default function InstagramSection() {
+  const { settings } = useWebsiteSettings();
+  const { instagram } = settings.brand;
+  const handle = new URL(instagram).pathname.split("/").filter(Boolean)[0];
+
   return (
     <section className="section section--cream-deep instagram-section">
       <div className="container">
         <div className="instagram-section__head">
           <SectionHeading
             eyebrow="On Instagram"
-            title="Follow the glow."
-            intro="Daily pours, studio corners and the occasional candle-lit evening."
+            title={settings.home.instagramTitle}
+            intro={settings.home.instagramIntro}
           />
           <a
             className="instagram-section__handle"
-            href={business.social.instagram}
+            href={instagram}
             target="_blank"
             rel="noreferrer"
           >
@@ -34,7 +36,7 @@ export default function InstagramSection() {
             <Reveal key={post.image} delay={index * 70}>
               <a
                 className="instagram-section__tile"
-                href={business.social.instagram}
+                href={instagram}
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`${post.caption} — view CraftBloom on Instagram`}

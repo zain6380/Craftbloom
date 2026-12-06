@@ -27,6 +27,7 @@ export default function AdminAuthProvider() {
   const [auth, setAuth] = useState({
     session: null,
     isAdmin: false,
+    role: null,
     loading: true,
     error: null,
   });
@@ -37,6 +38,7 @@ export default function AdminAuthProvider() {
       setAuth({
         session: null,
         isAdmin: false,
+        role: null,
         loading: false,
         error: supabaseConfigurationError,
       });
@@ -58,6 +60,7 @@ export default function AdminAuthProvider() {
         setAuth({
           session: null,
           isAdmin: false,
+          role: null,
           loading: false,
           error: null,
         });
@@ -66,7 +69,7 @@ export default function AdminAuthProvider() {
 
       const { data, error } = await supabase
         .from("admin_users")
-        .select("user_id")
+        .select("user_id, role")
         .eq("user_id", session.user.id)
         .maybeSingle();
 
@@ -74,6 +77,7 @@ export default function AdminAuthProvider() {
       setAuth({
         session,
         isAdmin: Boolean(data),
+        role: data?.role ?? null,
         loading: false,
         error: error?.message ?? null,
       });
@@ -87,6 +91,7 @@ export default function AdminAuthProvider() {
             setAuth({
               session: null,
               isAdmin: false,
+              role: null,
               loading: false,
               error: error.message,
             });
@@ -100,6 +105,7 @@ export default function AdminAuthProvider() {
           setAuth({
             session: null,
             isAdmin: false,
+            role: null,
             loading: false,
             error: error.message,
           });
@@ -115,6 +121,7 @@ export default function AdminAuthProvider() {
             setAuth({
               session,
               isAdmin: false,
+              role: null,
               loading: false,
               error: error.message,
             });
@@ -145,7 +152,7 @@ export default function AdminAuthProvider() {
 
     const { data: membership, error: membershipError } = await supabase
       .from("admin_users")
-      .select("user_id")
+      .select("user_id, role")
       .eq("user_id", data.user.id)
       .maybeSingle();
 
@@ -163,6 +170,7 @@ export default function AdminAuthProvider() {
     setAuth({
       session: data.session,
       isAdmin: true,
+      role: membership.role,
       loading: false,
       error: null,
     });
@@ -175,6 +183,7 @@ export default function AdminAuthProvider() {
     setAuth({
       session: null,
       isAdmin: false,
+      role: null,
       loading: false,
       error: null,
     });

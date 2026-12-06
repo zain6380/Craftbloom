@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
+import AdminLoader from "./AdminLoader.jsx";
 import { useAdminAuth } from "./AdminAuthProvider.jsx";
 
 export default function AdminRoute() {
@@ -7,8 +8,8 @@ export default function AdminRoute() {
 
   if (loading) {
     return (
-      <main className="admin-gate" aria-live="polite">
-        Checking admin access…
+      <main className="admin-gate">
+        <AdminLoader label="Checking admin access…" />
       </main>
     );
   }
@@ -41,6 +42,10 @@ export default function AdminRoute() {
       <main className="admin-gate">
         <h1>Could not verify admin access</h1>
         <p role="alert">{error}</p>
+        <p>
+          If the error mentions the missing <code>role</code> column, run
+          {" "}supabase/admin-cms.sql in the Supabase SQL Editor.
+        </p>
       </main>
     );
   }

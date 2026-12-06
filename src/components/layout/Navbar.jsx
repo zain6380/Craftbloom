@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
-import { business, navLinks } from "../../config/business.js";
+import { navLinks } from "../../config/business.js";
+import { useWebsiteSettings } from "../../context/WebsiteSettingsContext.jsx";
 import { useCart } from "../../hooks/useCart.js";
 import BrandMark from "../ui/BrandMark.jsx";
 import { ArrowRight, Cart, Close, Menu } from "../ui/Icons.jsx";
@@ -12,6 +13,8 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const { count, openCart } = useCart();
   const location = useLocation();
+  const { settings } = useWebsiteSettings();
+  const { email, location: businessLocation, phone } = settings.brand;
 
   useEffect(() => {
     setMenuOpen(false);
@@ -164,10 +167,10 @@ export default function Navbar() {
 
             <div className="mobile-menu__foot">
               <p className="mobile-menu__label">Visit or say hello</p>
-              <p>{business.location}</p>
-              <a href={`mailto:${business.email}`}>{business.email}</a>
-              <a href={`tel:${business.phone.replace(/\s/g, "")}`}>
-                {business.phone}
+              <p>{businessLocation}</p>
+              <a href={`mailto:${email}`}>{email}</a>
+              <a href={`tel:${phone.replace(/\s/g, "")}`}>
+                {phone}
               </a>
             </div>
           </aside>

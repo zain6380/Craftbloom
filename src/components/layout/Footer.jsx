@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { business, navLinks } from "../../config/business.js";
+import { navLinks } from "../../config/business.js";
+import { useWebsiteSettings } from "../../context/WebsiteSettingsContext.jsx";
 import { getPublicProducts } from "../../services/productService.js";
 import BrandMark from "../ui/BrandMark.jsx";
 import Newsletter from "../ui/Newsletter.jsx";
@@ -14,12 +15,13 @@ import {
 } from "../ui/Icons.jsx";
 import "./Footer.css";
 
-const whatsappUrl = `https://wa.me/${business.whatsapp.replace(/\D/g, "")}`;
-
 export default function Footer() {
   const year = new Date().getFullYear();
   const [products, setProducts] = useState([]);
   const [productsError, setProductsError] = useState("");
+  const { settings } = useWebsiteSettings();
+  const { brand } = settings;
+  const whatsappUrl = `https://wa.me/${brand.whatsapp.replace(/\D/g, "")}`;
 
   useEffect(() => {
     let active = true;
@@ -42,8 +44,8 @@ export default function Footer() {
         <div className="footer__top">
           <div className="footer__brand">
             <BrandMark light showTag={false} />
-            <p className="footer__tagline">{business.tagline}</p>
-            <p className="footer__blurb">{business.shortDescription}</p>
+            <p className="footer__tagline">{brand.tagline}</p>
+            <p className="footer__blurb">{brand.shortDescription}</p>
 
             <div
               className="footer__socials"
@@ -51,7 +53,7 @@ export default function Footer() {
               aria-label="CraftBloom social profiles"
             >
               <a
-                href={business.social.instagram}
+                href={brand.instagram}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="CraftBloom on Instagram"
@@ -67,7 +69,7 @@ export default function Footer() {
                 <WhatsApp size={18} />
               </a>
               <a
-                href={business.social.facebook}
+                href={brand.facebook}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="CraftBloom on Facebook"
@@ -127,32 +129,29 @@ export default function Footer() {
                 <li>
                   <Pin size={16} />
                   <span>
-                    {business.address.line1}, {business.address.line2}
+                    {brand.addressLine1}, {brand.addressLine2}
                   </span>
                 </li>
                 <li>
                   <Mail size={16} />
-                  <a href={`mailto:${business.email}`}>{business.email}</a>
+                  <a href={`mailto:${brand.email}`}>{brand.email}</a>
                 </li>
                 <li>
                   <Phone size={16} />
-                  <a href={`tel:${business.phone.replace(/\s/g, "")}`}>
-                    {business.phone}
+                  <a href={`tel:${brand.phone.replace(/\s/g, "")}`}>
+                    {brand.phone}
                   </a>
                 </li>
               </ul>
-              <p className="footer__hours">{business.hours}</p>
+              <p className="footer__hours">{brand.hours}</p>
             </div>
           </div>
         </div>
 
         <div className="footer__newsletter">
           <div>
-            <h3>Join the bloom list</h3>
-            <p>
-              Be first to hear about new pours, seasonal scents and studio
-              stories.
-            </p>
+            <h3>{settings.footer.newsletterTitle}</h3>
+            <p>{settings.footer.newsletterIntro}</p>
           </div>
           <Newsletter />
         </div>
@@ -164,7 +163,11 @@ export default function Footer() {
               className="footer__pay-list"
               aria-label="Accepted payment methods"
             >
-              {business.payments.map((payment) => (
+              {settings.footer.paymentMethodsText
+                .split(",")
+                .map((payment) => payment.trim())
+                .filter(Boolean)
+                .map((payment) => (
                 <li key={payment}>{payment}</li>
               ))}
             </ul>
@@ -174,7 +177,7 @@ export default function Footer() {
             <span className="footer__meta-label">Follow along</span>
             <div className="footer__follow-links">
               <a
-                href={business.social.instagram}
+                href={brand.instagram}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -190,11 +193,9 @@ export default function Footer() {
         </div>
 
         <div className="footer__bottom">
-          <p>
-            © {year} {business.name}. All rights reserved.
-          </p>
+          <p>© {year} {brand.name}. All rights reserved.</p>
           <p className="footer__made">
-            Made with love in Pakistan · Hand-poured in {business.location}
+            Made with love in Pakistan · Hand-poured in {brand.location}
           </p>
         </div>
       </div>

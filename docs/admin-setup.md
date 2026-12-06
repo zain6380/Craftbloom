@@ -18,12 +18,6 @@ policies, the public product-image bucket, and starter catalog records. Starter
 products have stock set to zero; update stock in the dashboard before accepting
 orders for them.
 
-After the admin account is authorized, run
-[`supabase/team-photos.sql`](../supabase/team-photos.sql) in the SQL Editor. It
-creates the team profile table, seeds the current team names and roles without
-demo photos, and adds a public-read/admin-write team image bucket. Admins can
-upload, replace, or remove each team photo from Website Settings.
-
 ## 3. Authorize an admin
 
 Create the admin account in Supabase Authentication. Copy that user's UUID and
@@ -35,14 +29,82 @@ values ('AUTH_USER_UUID');
 ```
 
 Only users listed in `admin_users` pass the application guard and the database
-and storage policies. Do not add a public admin sign-up page. Disable public
-sign-ups in Supabase Authentication settings if customers should not be able to
-create Auth accounts.
+and storage policies.
+
+## 4. Set up team photos and the website editor
+
+Run [`supabase/team-photos.sql`](../supabase/team-photos.sql) in the SQL Editor.
+It creates the team profile table, seeds the current team names and roles
+without demo photos, and adds a public-read/admin-write team image bucket.
+
+Then run [`supabase/admin-cms.sql`](../supabase/admin-cms.sql). This migration:
+
+- Adds role-based access (`Owner`, `Admin`, `Editor`, and `Product Manager`).
+  Existing admin members become `Owner` so their access is preserved.
+- Creates editable website content/theme settings, product categories, and
+  storefront promotion settings with role-specific Row Level Security.
+- Adds the protected site-logo image bucket. Product Managers can edit products,
+  categories, and promotions; Editors can edit website content and team profiles;
+  Owners and Admins can do both.
 
 Open `/admin/login` and sign in using the Supabase Auth account. The storefront
 uses only products that are both active and published. Product image reads are
 public; uploads, replacements, and deletion require an authorized admin. Team
 photo writes also require an authorized admin.
+
+Do not add a public admin sign-up page. Disable public sign-ups in Supabase
+Authentication settings if customers should not be able to create Auth accounts.
+
+## 5. Enable admin invitations
+
+The Owner-only Admin users page creates invites and assigns roles through the
+Supabase Edge Function. From the project folder, run:
+
+```sh
+npx supabase init
+npx supabase login
+npx supabase functions deploy manage-admin-users --remote=YOUR_PROJECT_REF
+```
+
+Run `npx supabase init` only if the project does not already have
+`supabase/config.toml` or `supabase/config.jsonc`.
+The function uses Supabase's server-side `SUPABASE_SERVICE_ROLE_KEY`; never add
+that key to `.env.local`, Netlify variables, or any `VITE_*` setting. Configure
+the Supabase Auth **Site URL** and allowed redirect URLs for your deployed site.
+Add these local callback URLs to Authentication > URL Configuration while
+testing locally:
+
+- `http://localhost:5173/admin/accept-invite`
+- `http://127.0.0.1:5173/admin/accept-invite`
+
+Also allow `https://YOUR_SITE_DOMAIN/admin/accept-invite` for production. Local
+invite links only work on the same computer while the Vite server is running;
+use the deployed site when inviting someone on another device. The invite page
+lets the new member set their password after Supabase verifies the link.
+
+Supabase's built-in email sender is rate limited. For repeated staff invitations,
+configure a custom SMTP provider under Supabase Authentication email settings.
+If an email is already listed with an invite pending, sending the same invite
+again is blocked; use the original link if it is still valid. If that invite is
+expired or points to the wrong local URL, remove only that unconfirmed invite
+from Authentication > Users, then create a fresh invitation. Do not remove
+confirmed users. Verify
+`manage-admin-users` shows as deployed in the Supabase Edge Functions dashboard;
+an HTTP 404 from its endpoint means the function is not deployed to that project.
+
+Owners can also choose **Set password now** when creating an account, or set a
+password for an existing admin from the member list. This does not send email
+and confirms the account email; share the password with the user through a
+separate secure channel. Password changes are handled by the Owner-only Edge
+Function and are not persisted to browser storage or a database.
+
+## Editing the storefront
+
+Owners, Admins, and Editors can change theme colors/fonts/button shape, upload a
+logo, edit homepage/About/Contact/footer copy, and manage team profiles/photos.
+Owners, Admins, and Product Managers can maintain product listings and categories
+and publish/pause the announcement promotion. Product discounts are changed in
+each product's sale-price field.
 
 For Netlify, the `public/_redirects` file routes direct SPA links such as
 `/admin/login` to the app entry point. Set `VITE_SUPABASE_URL` and

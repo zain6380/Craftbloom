@@ -1,28 +1,29 @@
 import Button from "../ui/Button.jsx";
 import { ArrowRight, Batch, Flame, Leaf } from "../ui/Icons.jsx";
-import { business } from "../../config/business.js";
+import { useWebsiteSettings } from "../../context/WebsiteSettingsContext.jsx";
 import { homeImages } from "../../data/home.js";
 import "./HomeHero.css";
 
 export default function HomeHero() {
+  const { settings } = useWebsiteSettings();
+  const { brand, home } = settings;
+
   return (
     <section className="home-hero">
       <div className="container home-hero__inner">
         <div className="home-hero__content">
-          <span className="eyebrow">Hand-poured in {business.location}</span>
+          <span className="eyebrow">{home.heroEyebrow || `Hand-poured in ${brand.location}`}</span>
           <h1 className="home-hero__title">
-            Light Up <em>Your Life</em>
+            {home.heroTitle} <em>{home.heroEmphasis}</em>
           </h1>
-          <p className="home-hero__lead">
-            Handmade Scented Candles, Made With Love in Rahim Yar Khan.
-          </p>
+          <p className="home-hero__lead">{home.heroLead}</p>
 
           <div className="home-hero__actions">
             <Button to="/shop" variant="primary" size="lg">
-              Shop Collection <ArrowRight size={18} />
+              {home.heroPrimaryLabel} <ArrowRight size={18} />
             </Button>
             <Button to="/about" variant="secondary" size="lg">
-              Explore Our Story
+              {home.heroSecondaryLabel}
             </Button>
           </div>
 

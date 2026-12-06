@@ -1,10 +1,12 @@
 import Button from "../ui/Button.jsx";
 import { ArrowRight } from "../ui/Icons.jsx";
-import { business } from "../../config/business.js";
 import { homeImages } from "../../data/home.js";
+import { useWebsiteSettings } from "../../context/WebsiteSettingsContext.jsx";
 import "./FinalCTA.css";
 
 export default function FinalCTA() {
+  const { settings } = useWebsiteSettings();
+
   return (
     <section className="final-cta grain-surface">
       <div className="final-cta__media" aria-hidden="true">
@@ -13,12 +15,9 @@ export default function FinalCTA() {
       <div className="final-cta__overlay" aria-hidden="true" />
 
       <div className="container final-cta__inner">
-        <span className="eyebrow">Light up your life</span>
-        <h2>Bring Warmth Into Your Space.</h2>
-        <p>
-          Find the scent that fits your evening — or let us help you choose.
-          Every candle is poured, wrapped and sent with care from our studio.
-        </p>
+        <span className="eyebrow">{settings.brand.tagline}</span>
+        <h2>{settings.home.ctaTitle}</h2>
+        <p>{settings.home.ctaIntro}</p>
         <div className="final-cta__actions">
           <Button to="/shop" variant="light" size="lg">
             Shop Collection <ArrowRight size={18} />
@@ -27,7 +26,7 @@ export default function FinalCTA() {
             Talk to us
           </Button>
         </div>
-        <p className="final-cta__note">{business.shipping.note}</p>
+        <p className="final-cta__note">{settings.brand.shippingNote}</p>
       </div>
     </section>
   );

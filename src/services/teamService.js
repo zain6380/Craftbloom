@@ -89,6 +89,30 @@ export async function getAdminTeamMembers() {
   return data.map(mapTeamMember);
 }
 
+export async function updateTeamMemberProfile(member, values) {
+  const client = await requireAdminClient();
+  const name = values.name.trim();
+  const designation = values.designation.trim();
+  const bio = values.bio.trim();
+
+  if (!name || !designation) {
+    throw new Error("Enter a name and role for this team member.");
+  }
+  if (name.length > 100 || designation.length > 100 || bio.length > 500) {
+    throw new Error("Team names and titles must be under 100 characters; bios under 500.");
+  }
+
+  const { data, error } = await client
+    .from("team_members")
+    .update({ name, designation, bio })
+    .eq("id", member.id)
+    .select(TEAM_COLUMNS)
+    .single();
+
+  if (error) throw error;
+  return mapTeamMember(data);
+}
+
 export async function updateTeamMemberPhoto(member, file) {
   const client = await requireAdminClient();
   const extension = extensionByType[file.type];

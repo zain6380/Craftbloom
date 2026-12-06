@@ -637,6 +637,28 @@
   transition: color var(--transition-base), transform var(--transition-base);
 }
 
+.about-team__bio {
+  display: block;
+  max-height: 0;
+  overflow: hidden;
+  margin-top: 0;
+  color: var(--color-muted);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  opacity: 0;
+  transition:
+    max-height var(--transition-base),
+    margin var(--transition-base),
+    opacity var(--transition-base);
+}
+
+.about-team__card:hover .about-team__bio,
+.about-team__card:focus-within .about-team__bio {
+  max-height: 10rem;
+  margin-top: 0.65rem;
+  opacity: 1;
+}
+
 .about-team__card:hover .about-team__details p,
 .about-team__card:focus-within .about-team__details p {
   color: var(--color-accent-deep);

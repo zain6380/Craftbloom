@@ -18,13 +18,29 @@ const AdminAuthProvider = lazy(
   () => import("./components/admin/AdminAuthProvider.jsx")
 );
 const AdminRoute = lazy(() => import("./components/admin/AdminRoute.jsx"));
+const AdminRoleRoute = lazy(
+  () => import("./components/admin/AdminRoleRoute.jsx")
+);
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin.jsx"));
+const AdminAcceptInvite = lazy(
+  () => import("./pages/admin/AdminAcceptInvite.jsx")
+);
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard.jsx"));
 const AdminOverview = lazy(() => import("./pages/admin/AdminOverview.jsx"));
 const AdminProducts = lazy(() => import("./pages/admin/AdminProducts.jsx"));
 const AddProduct = lazy(() => import("./pages/admin/AddProduct.jsx"));
 const EditProduct = lazy(() => import("./pages/admin/EditProduct.jsx"));
 const AdminSettings = lazy(() => import("./pages/admin/AdminSettings.jsx"));
+const AdminWebsiteEditor = lazy(
+  () => import("./pages/admin/AdminWebsiteEditor.jsx")
+);
+const AdminUsers = lazy(() => import("./pages/admin/AdminUsers.jsx"));
+const AdminPromotions = lazy(
+  () => import("./pages/admin/AdminPromotions.jsx")
+);
+const AdminCategories = lazy(
+  () => import("./pages/admin/AdminCategories.jsx")
+);
 const AdminPlaceholder = lazy(
   () => import("./pages/admin/AdminPlaceholder.jsx")
 );
@@ -64,36 +80,53 @@ export default function App() {
               }
             >
               <Route path="login" element={<AdminLogin />} />
+              <Route
+                path="accept-invite"
+                element={<AdminAcceptInvite />}
+              />
               <Route element={<AdminRoute />}>
                 <Route element={<AdminDashboard />}>
                   <Route index element={<AdminOverview />} />
-                  <Route path="products" element={<AdminProducts />} />
-                  <Route path="products/new" element={<AddProduct />} />
-                  <Route path="products/:id/edit" element={<EditProduct />} />
                   <Route
-                    path="orders"
                     element={
-                      <AdminPlaceholder
-                        eyebrow="Future-ready"
-                        title="Orders"
-                        description="Order management can be connected here when online ordering is enabled."
+                      <AdminRoleRoute
+                        roles={["Owner", "Admin", "Product Manager"]}
                       />
                     }
-                  />
+                  >
+                    <Route path="products" element={<AdminProducts />} />
+                    <Route path="categories" element={<AdminCategories />} />
+                    <Route path="products/new" element={<AddProduct />} />
+                    <Route path="products/:id/edit" element={<EditProduct />} />
+                    <Route
+                      path="orders"
+                      element={
+                        <AdminPlaceholder
+                          eyebrow="Future-ready"
+                          title="Orders"
+                          description="Order management can be connected here when online ordering is enabled."
+                        />
+                      }
+                    />
+                    <Route
+                      path="promotions"
+                      element={<AdminPromotions />}
+                    />
+                  </Route>
                   <Route
-                    path="promotions"
                     element={
-                      <AdminPlaceholder
-                        eyebrow="Future-ready"
-                        title="Promotions"
-                        description="Manage discount campaigns and seasonal offers from a private workspace."
-                      />
+                      <AdminRoleRoute roles={["Owner", "Admin", "Editor"]} />
                     }
-                  />
-                  <Route
-                    path="settings"
-                    element={<AdminSettings />}
-                  />
+                  >
+                    <Route path="settings" element={<AdminSettings />} />
+                    <Route
+                      path="website"
+                      element={<AdminWebsiteEditor />}
+                    />
+                  </Route>
+                  <Route element={<AdminRoleRoute roles={["Owner"]} />}>
+                    <Route path="users" element={<AdminUsers />} />
+                  </Route>
                 </Route>
               </Route>
             </Route>
