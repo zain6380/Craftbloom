@@ -7,6 +7,9 @@ import "../styles/cart.css";
 
 export default function CartItem({ item, onNavigate }) {
   const { updateQuantity, removeItem } = useCart();
+  const maxQuantity = Number.isFinite(item.stockQuantity)
+    ? Math.max(0, Math.min(item.stockQuantity, 99))
+    : 99;
 
   return (
     <li className="cart-item">
@@ -40,6 +43,7 @@ export default function CartItem({ item, onNavigate }) {
         <div className="cart-item__bottom">
           <QuantitySelector
             value={item.quantity}
+            max={maxQuantity}
             onChange={(quantity) => updateQuantity(item.id, quantity)}
           />
           <span className="cart-item__total">

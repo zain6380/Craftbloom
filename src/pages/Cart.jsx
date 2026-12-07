@@ -22,7 +22,7 @@ export default function Cart() {
           <p>
             {items.length === 0
               ? "Browse the collection and add a scent that fits the moment."
-              : `${count} ${count === 1 ? "item" : "items"} ready for checkout. Delivery and payment are confirmed on WhatsApp.`}
+              : `${count} ${count === 1 ? "item" : "items"} ready for checkout. Our team reviews availability and confirms your order.`}
           </p>
         </header>
 
@@ -84,8 +84,8 @@ export default function Cart() {
                 Proceed to Checkout <ArrowRight size={18} />
               </Button>
               <p className="cart-summary__note">
-                No payment is taken on this website. Your order and payment
-                method are confirmed manually on WhatsApp.
+                No payment is taken on this website. Our team will review your
+                order and contact you after confirmation.
               </p>
             </aside>
           </div>

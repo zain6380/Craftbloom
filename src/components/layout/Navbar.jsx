@@ -86,16 +86,14 @@ export default function Navbar() {
               type="button"
               className="navbar__cart"
               onClick={openCart}
-              aria-label="Open shopping cart"
+              aria-label={`Open shopping cart${count ? `, ${count} items` : ""}`}
             >
               <Cart size={22} />
-              <span
-                className="navbar__cart-count"
-                data-empty={count === 0}
-                aria-hidden="true"
-              >
-                {count > 99 ? "99+" : count}
-              </span>
+              {count > 0 && (
+                <span className="navbar__cart-count" aria-hidden="true">
+                  {count > 99 ? "99+" : count}
+                </span>
+              )}
             </button>
             <span className="visually-hidden" aria-live="polite">
               {count} {count === 1 ? "item" : "items"} in cart

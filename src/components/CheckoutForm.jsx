@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Button from "./ui/Button.jsx";
-import { ArrowRight, WhatsApp } from "./ui/Icons.jsx";
+import { ArrowRight } from "./ui/Icons.jsx";
 
 const paymentMethods = [
   {
@@ -9,13 +9,11 @@ const paymentMethods = [
   },
   {
     value: "JazzCash",
-    description:
-      "Manual wallet payment. Verified details are shared on WhatsApp after order confirmation.",
+    description: "Manual wallet payment. Details are shared after confirmation.",
   },
   {
     value: "Easypaisa",
-    description:
-      "Manual wallet payment. Verified details are shared on WhatsApp after order confirmation.",
+    description: "Manual wallet payment. Details are shared after confirmation.",
   },
 ];
 
@@ -26,15 +24,23 @@ const initialValues = {
   address: "",
   paymentMethod: "Cash on Delivery",
   instructions: "",
+  whatsappUpdatesConsent: false,
 };
 
-export default function CheckoutForm({ onSubmit }) {
+export default function CheckoutForm({
+  onSubmit,
+  isSubmitting = false,
+  submitError = "",
+}) {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
 
   const handleChange = (event) => {
-    const { name, value } = event.target;
-    setValues((current) => ({ ...current, [name]: value }));
+    const { name, type, value, checked } = event.target;
+    setValues((current) => ({
+      ...current,
+      [name]: type === "checkbox" ? checked : value,
+    }));
     setErrors((current) => ({ ...current, [name]: undefined }));
   };
 
@@ -59,6 +65,10 @@ export default function CheckoutForm({ onSubmit }) {
     if (!values.paymentMethod) {
       nextErrors.paymentMethod = "Please choose a payment method.";
     }
+    if (!values.whatsappUpdatesConsent) {
+      nextErrors.whatsappUpdatesConsent =
+        "Please agree to receive order updates on WhatsApp.";
+    }
 
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -75,6 +85,7 @@ export default function CheckoutForm({ onSubmit }) {
       address: values.address.trim(),
       paymentMethod: values.paymentMethod,
       instructions: values.instructions.trim(),
+      whatsappUpdatesConsent: values.whatsappUpdatesConsent,
     });
   };
 
@@ -83,7 +94,12 @@ export default function CheckoutForm({ onSubmit }) {
     values.paymentMethod === "Easypaisa";
 
   return (
-    <form className="checkout-form" onSubmit={handleSubmit} noValidate>
+    <form
+      className="checkout-form"
+      onSubmit={handleSubmit}
+      noValidate
+      aria-busy={isSubmitting}
+    >
       <div className="checkout-form__section">
         <div className="checkout-form__section-head">
           <span className="checkout-form__step">01</span>
@@ -222,9 +238,9 @@ export default function CheckoutForm({ onSubmit }) {
             <strong>Manual payment confirmation</strong>
             <p>
               We do not process JazzCash or Easypaisa payments on this website.
-              After you place your order, we will confirm availability and share
-              verified payment details on WhatsApp. Your order is confirmed only
-              once payment is received and acknowledged.
+              Our team will review the order and share payment instructions
+              after confirming availability. Your order is confirmed only once
+              payment is received and acknowledged.
             </p>
           </div>
         )}
@@ -251,14 +267,54 @@ export default function CheckoutForm({ onSubmit }) {
         </label>
       </div>
 
+      <div className="checkout-form__consent">
+        <label>
+          <input
+            type="checkbox"
+            name="whatsappUpdatesConsent"
+            checked={values.whatsappUpdatesConsent}
+            onChange={handleChange}
+            aria-invalid={Boolean(errors.whatsappUpdatesConsent)}
+            aria-describedby={
+              errors.whatsappUpdatesConsent
+                ? "whatsapp-updates-consent-error"
+                : undefined
+            }
+          />
+          <span>
+            I agree to receive an order update on WhatsApp at the number above
+            after an admin confirms my order.
+          </span>
+        </label>
+        {errors.whatsappUpdatesConsent && (
+          <small
+            className="checkout-field__error"
+            id="whatsapp-updates-consent-error"
+          >
+            {errors.whatsappUpdatesConsent}
+          </small>
+        )}
+      </div>
+
       <div className="checkout-form__submit">
-        <Button type="submit" variant="primary" size="lg" full>
-          <WhatsApp size={18} />
-          Place Order
+        {submitError && (
+          <p className="checkout-field__error" role="alert">
+            Could not save your order: {submitError}
+          </p>
+        )}
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          full
+          disabled={isSubmitting}
+        >
+          <ArrowRight size={18} />
+          {isSubmitting ? "Saving order…" : "Place Order"}
         </Button>
         <p>
-          This opens WhatsApp with your order summary. No payment is processed
-          on this website.
+          Your order goes directly to our admin team. No other app opens and no
+          payment is processed on this website.
         </p>
       </div>
     </form>

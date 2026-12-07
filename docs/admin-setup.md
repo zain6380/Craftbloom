@@ -46,6 +46,72 @@ Then run [`supabase/admin-cms.sql`](../supabase/admin-cms.sql). This migration:
 - Adds the protected site-logo image bucket. Product Managers can edit products,
   categories, and promotions; Editors can edit website content and team profiles;
   Owners and Admins can do both.
+- Adds a protected activity log for product, category, team, storefront, and
+  admin-access changes. Only Owners and Admins can view the report.
+
+The Activity log records changes made after this migration is applied; it does
+not reconstruct earlier edits. Password values are never stored in the report.
+When updating an existing project, rerun `admin-cms.sql` to add the audit table
+and triggers, then redeploy `manage-admin-users` so user and role changes are
+recorded too.
+
+## 5. Enable storefront orders
+
+After applying `admin-cms.sql`, run [`supabase/orders.sql`](../supabase/orders.sql)
+in the Supabase SQL Editor. It creates the customer order tables, a server-side
+order function that validates product availability and current database prices,
+available inventory, admin-only order access, and Realtime publication for new
+orders and status changes. Checkout reserves stock atomically, preventing
+orders from exceeding the available quantity. Cancelling an eligible order
+returns its reserved items to stock. The function uses the existing Rs 350
+delivery fee and free shipping threshold of Rs 5,000. It does not process
+payments; orders remain pending admin review.
+
+Customers can cancel their order from the order-received screen until an admin
+confirms it. The screen refreshes the order status while it remains open. If an
+admin confirms first, online cancellation is blocked and the customer is asked
+to contact the team.
+
+The storefront saves orders directly for admin review and does not open
+WhatsApp during checkout. Automatic WhatsApp messages after an admin confirms
+an order use the Meta WhatsApp Cloud API. Checkout asks customers to consent to
+one order update; the server checks that consent, the order's confirmed status,
+and the caller's admin role before sending. Failed sends are recorded on the
+order and can be retried from Admin > Orders. Never put WhatsApp credentials
+in `.env.local`, Netlify frontend variables, or any `VITE_*` setting.
+
+Configure these values as Supabase Edge Function secrets (not frontend
+variables):
+
+- `WHATSAPP_ACCESS_TOKEN`: Meta permanent/system-user access token.
+- `WHATSAPP_PHONE_NUMBER_ID`: WhatsApp Business phone number ID.
+- `WHATSAPP_TEMPLATE_NAME`: exact name of the approved template.
+- `WHATSAPP_TEMPLATE_LANGUAGE`: approved language code, such as `en_US`.
+- `WHATSAPP_GRAPH_API_VERSION`: supported Graph API version, such as `vXX.0`.
+- `WHATSAPP_TEMPLATE_PARAMETER_MAPPING`: JSON array mapping approved body
+  placeholders from left to right. Supported values are `customer_name`,
+  `order_number`, `total`, `payment_method`, and `city`. For a template with
+  three body placeholders ordered as customer name, order number, and total,
+  use `["customer_name","order_number","total"]`. Use `[]` for a template with
+  no body placeholders.
+
+Apply the current `orders.sql` before deployment so the consent and delivery
+tracking columns exist. Deploy the sender from the project folder:
+
+```sh
+npx supabase functions deploy send-order-confirmation --project-ref YOUR_PROJECT_REF
+```
+
+In Supabase Dashboard > Edge Functions > Secrets, set all six values above.
+Match the mapping order and language exactly to the approved template. An
+Admin must confirm an order before the send action is available. If the
+message fails, the order remains confirmed and an authorized admin can retry
+from its WhatsApp update column.
+
+The Admin Orders page and top-bar notifications require an authenticated
+Owner, Admin, or Product Manager session. Enable browser-session sound from
+the notification panel; browsers require this user gesture before playing
+audio. Apply this SQL before testing checkout or live order notifications.
 
 Open `/admin/login` and sign in using the Supabase Auth account. The storefront
 uses only products that are both active and published. Product image reads are
@@ -55,7 +121,7 @@ photo writes also require an authorized admin.
 Do not add a public admin sign-up page. Disable public sign-ups in Supabase
 Authentication settings if customers should not be able to create Auth accounts.
 
-## 5. Enable admin invitations
+## 6. Enable admin invitations
 
 The Owner-only Admin users page creates invites and assigns roles through the
 Supabase Edge Function. From the project folder, run:

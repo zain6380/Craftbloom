@@ -1,12 +1,24 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import { formatPrice } from "../config/business.js";
 import { useCart } from "../hooks/useCart.js";
 import CheckoutForm from "../components/CheckoutForm.jsx";
 import Button from "../components/ui/Button.jsx";
-import { ArrowRight, Cart as CartIcon, WhatsApp } from "../components/ui/Icons.jsx";
-import { buildOrderMessage, openWhatsApp } from "../utils/whatsapp.js";
+import { ArrowRight, Cart as CartIcon, Check } from "../components/ui/Icons.jsx";
+import {
+  cancelCustomerOrder,
+  createCustomerOrder,
+  getCustomerOrderStatus,
+} from "../services/orderService.js";
 import "../styles/checkout.css";
+
+const orderStatusLabels = {
+  new: "Awaiting admin confirmation",
+  confirmed: "Confirmed",
+  preparing: "Being prepared",
+  shipped: "Shipped",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+};
 
 function OrderSummary({
   items,
@@ -63,10 +75,10 @@ function OrderSummary({
 
       <p className="checkout-summary__note">
         {isManualPayment
-          ? "Verified payment details are shared on WhatsApp after order confirmation. Payment is confirmed manually."
+          ? "Payment details will be shared after our team reviews your order. Payment is confirmed manually."
           : paymentMethod
-            ? "Payment is collected on delivery. We will confirm your order on WhatsApp."
-            : "Payment is confirmed manually on WhatsApp. No payment is taken on this website."}
+            ? "Payment is collected on delivery. Our team will contact you after reviewing your order."
+            : "Payment is confirmed manually after your order is reviewed. No payment is taken on this website."}
       </p>
     </aside>
   );
@@ -76,115 +88,162 @@ export default function Checkout() {
   const { items, subtotal, shipping, total, clearCart } = useCart();
   const [stage, setStage] = useState("form");
   const [order, setOrder] = useState(null);
-  const [whatsappUrl, setWhatsappUrl] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
+  const [statusError, setStatusError] = useState("");
+  const [requestId] = useState(() => crypto.randomUUID());
+  const submissionInProgress = useRef(false);
 
-  const handlePlaceOrder = (customer) => {
-    const orderData = {
-      orderNumber: `CB-${Date.now().toString().slice(-6)}`,
-      customer,
-      items,
-      paymentMethod: customer.paymentMethod,
-      instructions: customer.instructions,
-      subtotal,
-      shipping,
-      total,
+  useEffect(() => {
+    if (stage !== "complete" || order?.status !== "new") return undefined;
+
+    let active = true;
+    const refreshStatus = async () => {
+      try {
+        const latest = await getCustomerOrderStatus(order.requestId);
+        if (!active) return;
+        setStatusError("");
+        setOrder((current) =>
+          current && current.status !== latest.status
+            ? { ...current, status: latest.status }
+            : current
+        );
+      } catch (error) {
+        if (active) setStatusError(error.message);
+      }
     };
-    const message = buildOrderMessage(orderData);
-    const url = openWhatsApp(message);
 
-    setOrder({ ...orderData, message });
-    setWhatsappUrl(url);
-    setStage("confirm");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    refreshStatus();
+    const intervalId = window.setInterval(refreshStatus, 10000);
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+    };
+  }, [stage, order?.requestId, order?.status]);
+
+  const handlePlaceOrder = async (customer) => {
+    if (submissionInProgress.current) return;
+    submissionInProgress.current = true;
+    setIsSubmitting(true);
+    setSubmitError("");
+
+    try {
+      const savedOrder = await createCustomerOrder({
+        requestId,
+        customer,
+        items,
+      });
+      const orderData = {
+        requestId,
+        orderNumber: savedOrder.orderNumber,
+        status: savedOrder.status,
+        customer,
+        items: savedOrder.items,
+        paymentMethod: customer.paymentMethod,
+        instructions: customer.instructions,
+        subtotal: savedOrder.subtotal,
+        shipping: savedOrder.shipping,
+        total: savedOrder.total,
+      };
+
+      setOrder(orderData);
+      clearCart();
+      setStage("complete");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) {
+      setSubmitError(error.message);
+    } finally {
+      submissionInProgress.current = false;
+      setIsSubmitting(false);
+    }
   };
 
-  const handleConfirmSent = () => {
-    clearCart();
-    setStage("complete");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const handleCancelOrder = async () => {
+    if (
+      !order ||
+      order.status !== "new" ||
+      !window.confirm(
+        "Cancel this order? This is only available before our team confirms it."
+      )
+    ) {
+      return;
+    }
+
+    setIsCancelling(true);
+    setCancelError("");
+    try {
+      await cancelCustomerOrder(order.requestId);
+      setOrder((current) =>
+        current ? { ...current, status: "cancelled" } : current
+      );
+    } catch (error) {
+      setCancelError(error.message);
+    } finally {
+      setIsCancelling(false);
+    }
   };
 
   if (stage === "complete" && order) {
+    const isCancelled = order.status === "cancelled";
+    const statusLabel = orderStatusLabels[order.status] ?? "Processing";
+    const confirmationLabel = isCancelled
+      ? "Order cancelled"
+      : order.status === "new"
+        ? "Order placed"
+        : `Order ${statusLabel.toLowerCase()}`;
     return (
       <section className="checkout-page">
         <div className="container checkout-empty">
           <span className="checkout-empty__mark">
-            <WhatsApp size={32} />
+            {isCancelled ? <CartIcon size={32} /> : <Check size={32} />}
           </span>
-          <span className="eyebrow">Order request prepared</span>
-          <h1>Thanks, {order.customer.fullName.split(" ")[0]}.</h1>
+          <span className="eyebrow">{confirmationLabel}</span>
+          <h1>
+            {isCancelled
+              ? "Your order has been cancelled."
+              : `Thanks, ${order.customer.fullName.split(" ")[0]}.`}
+          </h1>
           <p>
-            If you sent the WhatsApp message, we will confirm availability,
-            delivery and payment details with you there. Your cart has now been
-            cleared.
+            {isCancelled
+              ? `Order ${order.orderNumber} has been cancelled.`
+              : order.status === "new"
+                ? `Order ${order.orderNumber} is awaiting admin confirmation. We will contact you at ${order.customer.whatsapp} once it is confirmed.`
+                : `Order ${order.orderNumber} is ${statusLabel.toLowerCase()}.`}
           </p>
+          <div className="checkout-order-status" role="status">
+            <span>Current status</span>
+            <strong>{statusLabel}</strong>
+          </div>
+          {statusError && (
+            <p className="checkout-cancel-error" role="alert">
+              Could not refresh the order status: {statusError}
+            </p>
+          )}
+          {cancelError && (
+            <p className="checkout-cancel-error" role="alert">
+              Could not cancel this order: {cancelError}
+            </p>
+          )}
           <div className="checkout-empty__actions">
+            {!isCancelled && order.status === "new" && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="lg"
+                disabled={isCancelling}
+                onClick={handleCancelOrder}
+              >
+                {isCancelling ? "Cancelling…" : "Cancel Order"}
+              </Button>
+            )}
             <Button to="/shop" variant="primary" size="lg">
               Continue Shopping <ArrowRight size={18} />
             </Button>
             <Button to="/" variant="secondary" size="lg">
               Back Home
             </Button>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  if (stage === "confirm" && order) {
-    return (
-      <section className="checkout-page">
-        <div className="container">
-          <header className="checkout-page__head">
-            <span className="eyebrow">One step left</span>
-            <h1>Send your order on WhatsApp.</h1>
-            <p>
-              We opened WhatsApp with your order summary. Press send in
-              WhatsApp, then confirm below. Your cart stays saved until you do.
-            </p>
-          </header>
-
-          <div className="checkout-confirm">
-            <div className="checkout-confirm__message">
-              <h2>Order request {order.orderNumber}</h2>
-              <pre>{order.message}</pre>
-              <div className="checkout-confirm__actions">
-                <Button
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  variant="primary"
-                  size="lg"
-                >
-                  <WhatsApp size={18} />
-                  Open WhatsApp again
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="lg"
-                  onClick={handleConfirmSent}
-                >
-                  I've sent my order — clear cart
-                </Button>
-              </div>
-              <p className="checkout-confirm__note">
-                Only clear the cart after you have sent the WhatsApp message.
-                If you need to make changes, return to the cart first.
-              </p>
-              <Link to="/cart" className="checkout-confirm__back">
-                Back to cart
-              </Link>
-            </div>
-
-            <OrderSummary
-              items={order.items}
-              subtotal={order.subtotal}
-              shipping={order.shipping}
-              total={order.total}
-              paymentMethod={order.paymentMethod}
-              heading="Order summary"
-            />
           </div>
         </div>
       </section>
@@ -202,7 +261,7 @@ export default function Checkout() {
           <h1>Your cart is empty.</h1>
           <p>
             Add a candle to your cart before continuing to checkout. Delivery
-            and payment are confirmed on WhatsApp.
+            and payment details are confirmed after the team reviews your order.
           </p>
           <div className="checkout-empty__actions">
             <Button to="/shop" variant="primary" size="lg">
@@ -224,13 +283,18 @@ export default function Checkout() {
           <span className="eyebrow">Checkout</span>
           <h1>Confirm your delivery details.</h1>
           <p>
-            Fill in your information, choose a payment method and place your
-            order. We will finish the confirmation on WhatsApp.
+            Fill in your information and choose a payment method. Your order
+            will be sent to our admin team for review. We will contact you after
+            it is confirmed.
           </p>
         </header>
 
         <div className="checkout-page__grid">
-          <CheckoutForm onSubmit={handlePlaceOrder} />
+          <CheckoutForm
+            onSubmit={handlePlaceOrder}
+            isSubmitting={isSubmitting}
+            submitError={submitError}
+          />
           <OrderSummary
             items={items}
             subtotal={subtotal}

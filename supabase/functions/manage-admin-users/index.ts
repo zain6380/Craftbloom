@@ -132,6 +132,36 @@ Deno.serve(async (request) => {
     return jsonResponse({ error: "Only an Owner can manage admin accounts." }, 403);
   }
 
+  const writeActivityLog = async (entry: {
+    action: string;
+    recordId: string;
+    recordLabel: string;
+    changes: Record<string, unknown>;
+  }) => {
+    const { error } = await serviceClient.from("admin_activity_logs").insert({
+      actor_user_id: authData.user.id,
+      actor_email: authData.user.email ?? "Unknown user",
+      action: entry.action,
+      entity_type: "admin_users",
+      record_id: entry.recordId,
+      record_label: entry.recordLabel,
+      changes: entry.changes,
+    });
+    return error?.message ?? null;
+  };
+  const activityLogFailure = (message: string) =>
+    jsonResponse(
+      {
+        error: `The admin change was completed, but its activity record could not be saved: ${message}. Run supabase/admin-cms.sql to enable activity logging.`,
+      },
+      500,
+    );
+  const getTargetEmail = async (userId: string) => {
+    const { data, error } = await serviceClient.auth.admin.getUserById(userId);
+    if (error) return { email: "", error: error.message };
+    return { email: data.user.email ?? userId, error: null };
+  };
+
   let body: Record<string, unknown>;
   try {
     const parsedBody: unknown = await request.json();
@@ -287,6 +317,29 @@ Deno.serve(async (request) => {
       return databaseErrorResponse(insertError);
     }
 
+    const activityError = await writeActivityLog({
+      action: createWithPassword
+        ? "CREATE"
+        : createdAuthUser
+          ? "INVITE_SENT"
+          : "ACCESS_GRANTED",
+      recordId: userId,
+      recordLabel: email,
+      changes: {
+        role: { before: null, after: body.role },
+        access: { before: null, after: "Granted" },
+        setup: {
+          before: null,
+          after: createWithPassword
+            ? "Password set by Owner"
+            : createdAuthUser
+              ? "Email invitation sent"
+              : "Existing account added",
+        },
+      },
+    });
+    if (activityError) return activityLogFailure(activityError);
+
     return jsonResponse({
       message: createWithPassword
         ? "Admin account created with the chosen password. No email was sent; share the password securely."
@@ -314,11 +367,26 @@ Deno.serve(async (request) => {
     if (targetError) return databaseErrorResponse(targetError);
     if (!target) return jsonResponse({ error: "Admin account was not found." }, 404);
 
+    const targetAccount = await getTargetEmail(userId);
+    if (targetAccount.error) {
+      return jsonResponse({ error: targetAccount.error }, 500);
+    }
+
     const { error } = await serviceClient.auth.admin.updateUserById(userId, {
       password,
       email_confirm: true,
     });
     if (error) return jsonResponse({ error: error.message }, 400);
+    const activityError = await writeActivityLog({
+      action: "SET_PASSWORD",
+      recordId: userId,
+      recordLabel: targetAccount.email,
+      changes: {
+        password: { before: null, after: "[updated; value not stored]" },
+      },
+    });
+    if (activityError) return activityLogFailure(activityError);
+
     return jsonResponse({
       message: "Password set and email confirmed. Share the password securely with the account owner.",
     });
@@ -335,17 +403,32 @@ Deno.serve(async (request) => {
 
     const { data: target, error: targetError } = await serviceClient
       .from("admin_users")
-      .select("user_id")
+      .select("user_id, role")
       .eq("user_id", userId)
       .maybeSingle();
     if (targetError) return jsonResponse({ error: targetError.message }, 500);
     if (!target) return jsonResponse({ error: "Admin account was not found." }, 404);
+
+    const targetAccount = await getTargetEmail(userId);
+    if (targetAccount.error) {
+      return jsonResponse({ error: targetAccount.error }, 500);
+    }
 
     const { error } = await serviceClient
       .from("admin_users")
       .update({ role: body.role })
       .eq("user_id", userId);
     if (error) return jsonResponse({ error: error.message }, 400);
+    const activityError = await writeActivityLog({
+      action: "ROLE_UPDATE",
+      recordId: userId,
+      recordLabel: targetAccount.email,
+      changes: {
+        role: { before: target.role, after: body.role },
+      },
+    });
+    if (activityError) return activityLogFailure(activityError);
+
     return jsonResponse({ message: "Admin role updated." });
   }
 
@@ -357,17 +440,33 @@ Deno.serve(async (request) => {
 
     const { data: target, error: targetError } = await serviceClient
       .from("admin_users")
-      .select("user_id")
+      .select("user_id, role")
       .eq("user_id", userId)
       .maybeSingle();
     if (targetError) return jsonResponse({ error: targetError.message }, 500);
     if (!target) return jsonResponse({ error: "Admin account was not found." }, 404);
+
+    const targetAccount = await getTargetEmail(userId);
+    if (targetAccount.error) {
+      return jsonResponse({ error: targetAccount.error }, 500);
+    }
 
     const { error } = await serviceClient
       .from("admin_users")
       .delete()
       .eq("user_id", userId);
     if (error) return jsonResponse({ error: error.message }, 400);
+    const activityError = await writeActivityLog({
+      action: "ACCESS_REMOVED",
+      recordId: userId,
+      recordLabel: targetAccount.email,
+      changes: {
+        role: { before: target.role, after: null },
+        access: { before: "Granted", after: "Removed" },
+      },
+    });
+    if (activityError) return activityLogFailure(activityError);
+
     return jsonResponse({
       message: "Admin access removed. The Supabase Auth account was kept.",
     });

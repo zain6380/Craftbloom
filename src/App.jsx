@@ -41,9 +41,8 @@ const AdminPromotions = lazy(
 const AdminCategories = lazy(
   () => import("./pages/admin/AdminCategories.jsx")
 );
-const AdminPlaceholder = lazy(
-  () => import("./pages/admin/AdminPlaceholder.jsx")
-);
+const AdminActivity = lazy(() => import("./pages/admin/AdminActivity.jsx"));
+const AdminOrders = lazy(() => import("./pages/admin/AdminOrders.jsx"));
 
 export default function App() {
   const { pathname } = useLocation();
@@ -98,16 +97,7 @@ export default function App() {
                     <Route path="categories" element={<AdminCategories />} />
                     <Route path="products/new" element={<AddProduct />} />
                     <Route path="products/:id/edit" element={<EditProduct />} />
-                    <Route
-                      path="orders"
-                      element={
-                        <AdminPlaceholder
-                          eyebrow="Future-ready"
-                          title="Orders"
-                          description="Order management can be connected here when online ordering is enabled."
-                        />
-                      }
-                    />
+                    <Route path="orders" element={<AdminOrders />} />
                     <Route
                       path="promotions"
                       element={<AdminPromotions />}
@@ -126,6 +116,11 @@ export default function App() {
                   </Route>
                   <Route element={<AdminRoleRoute roles={["Owner"]} />}>
                     <Route path="users" element={<AdminUsers />} />
+                  </Route>
+                  <Route
+                    element={<AdminRoleRoute roles={["Owner", "Admin"]} />}
+                  >
+                    <Route path="activity" element={<AdminActivity />} />
                   </Route>
                 </Route>
               </Route>

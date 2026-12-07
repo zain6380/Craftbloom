@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from "react-router-dom";
 import AdminSidebar from "../../components/admin/AdminSidebar.jsx";
+import AdminOrderNotifications from "../../components/admin/AdminOrderNotifications.jsx";
 import { useAdminAuth } from "../../components/admin/AdminAuthProvider.jsx";
 
 const pageNames = {
@@ -12,6 +13,7 @@ const pageNames = {
   "/admin/settings": "Website settings",
   "/admin/website": "Customize website",
   "/admin/users": "Admin users",
+  "/admin/activity": "Activity log",
 };
 
 export default function AdminDashboard() {
@@ -33,6 +35,9 @@ export default function AdminDashboard() {
             <p>{pageName}</p>
           </div>
           <div className="admin-topbar__account">
+            {["Owner", "Admin", "Product Manager"].includes(role) && (
+              <AdminOrderNotifications />
+            )}
             <span className="admin-topbar__status">
               <span aria-hidden="true" />
               Secure workspace

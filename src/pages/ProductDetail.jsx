@@ -105,7 +105,7 @@ export default function ProductDetail() {
   const outOfStock =
     Number.isFinite(product.stockQuantity) && product.stockQuantity <= 0;
   const maxQuantity = Number.isFinite(product.stockQuantity)
-    ? Math.max(product.stockQuantity, 1)
+    ? Math.max(Math.min(product.stockQuantity, 99), 1)
     : 99;
   const total = product.price * quantity;
 
@@ -182,7 +182,7 @@ export default function ProductDetail() {
 
               <p className="product-shipping">
                 <Truck size={18} />
-                Delivery and payment are confirmed on WhatsApp after checkout.
+                Our team confirms availability and delivery after checkout.
               </p>
 
               <div className="product-details">
@@ -194,7 +194,7 @@ export default function ProductDetail() {
                   </li>
                   <li>
                     <Check size={16} />
-                    Order details confirmed on WhatsApp
+                    Order updates are sent after team confirmation
                   </li>
                 </ul>
               </div>

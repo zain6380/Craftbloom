@@ -1,0 +1,192 @@
+.admin-orders-page {
+  gap: 1.2rem;
+}
+
+.admin-orders__stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.admin-orders-panel {
+  padding: 0;
+  overflow: hidden;
+}
+
+.admin-orders-panel > .admin-panel__heading {
+  padding: 1.25rem 1.25rem 0;
+}
+
+.admin-orders__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--admin-muted);
+  font-size: 0.7rem;
+  font-weight: 650;
+}
+
+.admin-orders__live > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d3a758;
+}
+
+.admin-orders__live--subscribed > span {
+  background: #718b70;
+  box-shadow: 0 0 0 3px #edf3eb;
+}
+
+.admin-orders__caption {
+  padding: 0 1.25rem 1rem;
+  color: var(--admin-muted);
+  font-size: 0.72rem;
+}
+
+.admin-orders__table-wrap {
+  overflow-x: auto;
+  border-top: 1px solid var(--admin-border);
+}
+
+.admin-orders__table {
+  width: 100%;
+  min-width: 1200px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-orders__table th {
+  padding: 0.8rem 1rem;
+  background: #faf6f1;
+  color: var(--admin-muted);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-orders__table td {
+  padding: 0.9rem 1rem;
+  border-top: 1px solid #f0e9e3;
+  color: var(--admin-text);
+  font-size: 0.75rem;
+  vertical-align: top;
+}
+
+.admin-orders__table td > strong,
+.admin-orders__table td > small {
+  display: block;
+}
+
+.admin-orders__table td > small {
+  margin-top: 0.25rem;
+  color: var(--admin-muted);
+  font-size: 0.66rem;
+}
+
+.admin-orders__number {
+  white-space: nowrap;
+}
+
+.admin-orders__phone {
+  display: block;
+  margin-top: 0.25rem;
+  color: #805c57;
+  font-size: 0.7rem;
+}
+
+.admin-orders__address {
+  min-width: 180px;
+  margin-top: 0.5rem;
+}
+
+.admin-orders__address summary {
+  color: var(--admin-muted);
+  font-size: 0.66rem;
+  cursor: pointer;
+}
+
+.admin-orders__address p {
+  max-width: 240px;
+  margin-top: 0.4rem;
+  color: var(--admin-muted);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.admin-orders__items {
+  min-width: 145px;
+  display: grid;
+  gap: 0.3rem;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-orders__items li {
+  color: var(--admin-muted);
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
+.admin-orders__status {
+  min-width: 120px;
+  padding: 0.45rem 1.8rem 0.45rem 0.65rem;
+  border: 1px solid #e6d9cd;
+  border-radius: 7px;
+  background: #fffdfa;
+  color: var(--admin-text);
+  font: inherit;
+  font-size: 0.69rem;
+  font-weight: 650;
+}
+
+.admin-orders__status--new {
+  border-color: #dfc5a1;
+  background: #fbf3e7;
+}
+
+.admin-orders__status--delivered {
+  border-color: #c9dbc6;
+  background: #edf4eb;
+}
+
+.admin-orders__status--cancelled {
+  border-color: #e6c9c4;
+  background: #fbefed;
+}
+
+.admin-orders__saving {
+  white-space: nowrap;
+}
+
+.admin-orders__whatsapp {
+  min-width: 175px;
+}
+
+.admin-orders__whatsapp .btn {
+  white-space: nowrap;
+}
+
+.admin-orders__whatsapp-sent {
+  color: #52714f !important;
+}
+
+.admin-orders__whatsapp-error {
+  max-width: 190px;
+  color: #a44e43 !important;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.admin-orders__date {
+  min-width: 150px;
+  color: var(--admin-muted) !important;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .admin-orders__stats {
+    grid-template-columns: 1fr;
+  }
+}

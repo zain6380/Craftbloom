@@ -490,3 +490,240 @@ create trigger site_promotions_updated_at
   before update on public.site_promotions
   for each row
   execute function public.set_site_settings_updated_at();
+
+create table if not exists public.admin_activity_logs (
+  id uuid primary key default gen_random_uuid(),
+  actor_user_id uuid references auth.users(id) on delete set null,
+  actor_email text not null,
+  action text not null,
+  entity_type text not null,
+  record_id text,
+  record_label text,
+  changes jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists admin_activity_logs_created_at_idx
+  on public.admin_activity_logs (created_at desc);
+
+alter table public.admin_activity_logs enable row level security;
+revoke all on public.admin_activity_logs from anon, authenticated;
+grant select on public.admin_activity_logs to authenticated;
+grant insert on public.admin_activity_logs to service_role;
+
+drop policy if exists "Owners and admins can read activity logs"
+  on public.admin_activity_logs;
+create policy "Owners and admins can read activity logs"
+  on public.admin_activity_logs
+  for select
+  to authenticated
+  using ((select public.has_admin_role(array['Owner', 'Admin'])));
+
+create or replace function public.admin_jsonb_diff(
+  before_value jsonb,
+  after_value jsonb,
+  field_prefix text default ''
+)
+returns jsonb
+language plpgsql
+immutable
+set search_path = ''
+as $$
+declare
+  changes jsonb := '{}'::jsonb;
+  field_name text;
+  field_path text;
+  before_field jsonb;
+  after_field jsonb;
+  nested_changes jsonb;
+  before_object jsonb;
+  after_object jsonb;
+begin
+  if before_value is not distinct from after_value then
+    return changes;
+  end if;
+
+  if jsonb_typeof(before_value) = 'object'
+    or jsonb_typeof(after_value) = 'object' then
+    before_object := case
+      when jsonb_typeof(before_value) = 'object' then before_value
+      else '{}'::jsonb
+    end;
+    after_object := case
+      when jsonb_typeof(after_value) = 'object' then after_value
+      else '{}'::jsonb
+    end;
+
+    for field_name in
+      select keys.name
+      from (
+        select jsonb_object_keys(before_object) as name
+        union
+        select jsonb_object_keys(after_object) as name
+      ) as keys
+    loop
+      if field_name ~* '(password|secret|token|api[_-]?key)' then
+        continue;
+      end if;
+      if field_prefix = ''
+        and field_name in ('id', 'user_id', 'created_at', 'updated_at') then
+        continue;
+      end if;
+
+      before_field := before_object -> field_name;
+      after_field := after_object -> field_name;
+      if before_field is not distinct from after_field then
+        continue;
+      end if;
+
+      field_path := case
+        when field_prefix = '' then field_name
+        else field_prefix || '.' || field_name
+      end;
+
+      if jsonb_typeof(before_field) = 'object'
+        or jsonb_typeof(after_field) = 'object' then
+        nested_changes := public.admin_jsonb_diff(
+          before_field,
+          after_field,
+          field_path
+        );
+        changes := changes || nested_changes;
+      else
+        changes := changes || jsonb_build_object(
+          field_path,
+          jsonb_build_object('before', before_field, 'after', after_field)
+        );
+      end if;
+    end loop;
+
+    return changes;
+  end if;
+
+  return jsonb_build_object(
+    coalesce(nullif(field_prefix, ''), 'value'),
+    jsonb_build_object('before', before_value, 'after', after_value)
+  );
+end;
+$$;
+
+create or replace function public.log_admin_row_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  before_row jsonb;
+  after_row jsonb;
+  actor_id uuid;
+  actor_address text;
+  row_id text;
+  row_label text;
+  row_changes jsonb;
+begin
+  if tg_op in ('UPDATE', 'DELETE') then
+    before_row := to_jsonb(old);
+  end if;
+  if tg_op in ('INSERT', 'UPDATE') then
+    after_row := to_jsonb(new);
+  end if;
+
+  row_changes := public.admin_jsonb_diff(
+    coalesce(before_row, '{}'::jsonb),
+    coalesce(after_row, '{}'::jsonb)
+  );
+  if tg_op = 'UPDATE' and row_changes = '{}'::jsonb then
+    return new;
+  end if;
+
+  actor_id := auth.uid();
+  if actor_id is not null then
+    select users.email
+      into actor_address
+      from auth.users as users
+      where users.id = actor_id;
+  end if;
+
+  row_id := coalesce(
+    after_row ->> 'id',
+    after_row ->> 'key',
+    after_row ->> 'user_id',
+    before_row ->> 'id',
+    before_row ->> 'key',
+    before_row ->> 'user_id'
+  );
+  row_label := coalesce(
+    after_row ->> 'name',
+    after_row ->> 'title',
+    after_row ->> 'email',
+    after_row ->> 'slug',
+    after_row ->> 'key',
+    before_row ->> 'name',
+    before_row ->> 'title',
+    before_row ->> 'email',
+    before_row ->> 'slug',
+    before_row ->> 'key'
+  );
+
+  insert into public.admin_activity_logs (
+    actor_user_id,
+    actor_email,
+    action,
+    entity_type,
+    record_id,
+    record_label,
+    changes
+  ) values (
+    actor_id,
+    coalesce(actor_address, 'System'),
+    tg_op,
+    tg_table_name,
+    row_id,
+    row_label,
+    row_changes
+  );
+
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.admin_jsonb_diff(jsonb, jsonb, text)
+  from public, anon, authenticated;
+revoke all on function public.log_admin_row_change()
+  from public, anon, authenticated;
+grant execute on function public.log_admin_row_change() to authenticated, service_role;
+
+drop trigger if exists products_admin_activity on public.products;
+create trigger products_admin_activity
+  after insert or update or delete on public.products
+  for each row
+  execute function public.log_admin_row_change();
+
+drop trigger if exists team_members_admin_activity on public.team_members;
+create trigger team_members_admin_activity
+  after insert or update or delete on public.team_members
+  for each row
+  execute function public.log_admin_row_change();
+
+drop trigger if exists product_categories_admin_activity
+  on public.product_categories;
+create trigger product_categories_admin_activity
+  after insert or update or delete on public.product_categories
+  for each row
+  execute function public.log_admin_row_change();
+
+drop trigger if exists site_settings_admin_activity on public.site_settings;
+create trigger site_settings_admin_activity
+  after insert or update or delete on public.site_settings
+  for each row
+  execute function public.log_admin_row_change();
+
+drop trigger if exists site_promotions_admin_activity on public.site_promotions;
+create trigger site_promotions_admin_activity
+  after insert or update or delete on public.site_promotions
+  for each row
+  execute function public.log_admin_row_change();

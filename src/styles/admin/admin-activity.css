@@ -1,0 +1,124 @@
+.admin-activity-page {
+  gap: 1.2rem;
+}
+
+.admin-activity-panel {
+  padding: 0;
+  overflow: hidden;
+}
+
+.admin-activity__caption {
+  padding: 1rem 1.1rem;
+  color: var(--admin-muted);
+  font-size: 0.72rem;
+}
+
+.admin-activity__table-wrap {
+  overflow-x: auto;
+  border-top: 1px solid var(--admin-border);
+}
+
+.admin-activity__table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-activity__table th {
+  padding: 0.8rem 1rem;
+  background: #faf6f1;
+  color: var(--admin-muted);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-activity__table td {
+  padding: 0.9rem 1rem;
+  border-top: 1px solid #f0e9e3;
+  color: var(--admin-text);
+  font-size: 0.75rem;
+  vertical-align: top;
+}
+
+.admin-activity__date {
+  min-width: 150px;
+  color: var(--admin-muted) !important;
+  white-space: nowrap;
+}
+
+.admin-activity__actor {
+  min-width: 170px;
+  overflow-wrap: anywhere;
+}
+
+.admin-activity__table td > strong,
+.admin-activity__table td > small {
+  display: block;
+}
+
+.admin-activity__table td > strong {
+  max-width: 230px;
+  overflow-wrap: anywhere;
+}
+
+.admin-activity__table td > small {
+  margin-top: 0.25rem;
+  color: var(--admin-muted);
+  font-size: 0.66rem;
+}
+
+.admin-activity__action {
+  display: inline-flex;
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+  background: #f3ece7;
+  color: #765b57;
+  font-size: 0.65rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-activity__details {
+  min-width: 150px;
+}
+
+.admin-activity__details summary {
+  color: #805c57;
+  font-size: 0.7rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.admin-activity__change-list {
+  display: grid;
+  gap: 0.55rem;
+  min-width: 240px;
+  max-width: 420px;
+  padding: 0.75rem;
+  margin-top: 0.55rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: #fffdfa;
+}
+
+.admin-activity__change {
+  display: grid;
+  gap: 0.2rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-activity__change strong {
+  color: var(--admin-text);
+  font-size: 0.67rem;
+}
+
+.admin-activity__change > span,
+.admin-activity__no-details {
+  color: var(--admin-muted);
+  font-size: 0.66rem;
+  line-height: 1.5;
+}

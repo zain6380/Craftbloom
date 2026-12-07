@@ -113,11 +113,6 @@
     color var(--transition-base);
 }
 
-.navbar__cart-count[data-empty="true"] {
-  background: var(--color-accent-wash);
-  color: var(--color-accent-deep);
-}
-
 /* Mobile menu */
 .mobile-menu__backdrop {
   position: fixed;

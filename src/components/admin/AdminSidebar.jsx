@@ -77,6 +77,17 @@ const linkGroups = [
       },
     ],
   },
+  {
+    label: "Monitoring",
+    links: [
+      {
+        to: "/admin/activity",
+        label: "Activity log",
+        index: "10",
+        roles: ["Owner", "Admin"],
+      },
+    ],
+  },
 ];
 
 export default function AdminSidebar() {
